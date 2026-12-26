@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitHub Contribution Tree</title>
+<meta name="description" content="Type your GitHub username and copy one line to grow your tree.">
+<style>
+:root{color-scheme:light dark;--bg:#eef4e9;--card:#fff;--ink:#1d2b22;--soft:#4d5a51;--line:#b9c9af;--go:#3f6f33;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#101a14;--card:#18241d;--ink:#eaf2ec;--soft:#a9bdb3;--line:#3c5d43;--go:#8cc47a;--on:#10200f}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:auto;padding:44px 18px 60px}
+h1{font-size:clamp(28px,7vw,42px);line-height:1.12;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 22px;color:var(--soft)}label{display:block;font-weight:600;margin-bottom:8px}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 210px;min-width:0;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+button,.btn{font:inherit;font-weight:650;border:1.5px solid var(--go);background:var(--go);color:var(--on);border-radius:10px;padding:12px 20px;cursor:pointer;text-decoration:none;text-align:center}
+.btn{background:none;color:var(--go)}:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+#out{margin-top:30px}#pic{display:block;width:100%;height:auto;aspect-ratio:900/580;border-radius:12px;background:var(--card);object-fit:contain}
+h2{font-size:20px;margin:28px 0 10px}pre{margin:0 0 14px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:14px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 210px}#say{min-height:26px;margin-top:12px}small{color:var(--soft);font-size:15px}small a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+  <h1>Grow your GitHub tree</h1>
+  <p>One branch for each language you use. More commits, more leaves.</p>
+  <form id="f">
+    <input id="u" aria-label="Your GitHub username" placeholder="Your GitHub username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="39" pattern="[A-Za-z0-9][A-Za-z0-9\-]*" title="Letters, numbers and hyphens only" required>
+    <button>Show my tree</button>
+  </form>
+  <section id="out" hidden>
+    <img id="pic" alt="">
+    <h2>Add it to your profile</h2>
+    <p>Copy this line and paste it anywhere in your profile README.</p>
+    <pre id="code"></pre>
+    <div class="row"><button id="copy" type="button">Copy the line</button><a class="btn" id="edit" target="_blank" rel="noopener">Open my README</a></div>
+    <p id="say" role="status"></p>
+    <small>No profile README yet? <a href="https://github.com/new" target="_blank" rel="noopener">Create a public repo</a> with the same name as your username, and tick “Add a README file”.</small>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+$("f").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("u").value.trim();
+  $("pic").alt = `${name}'s contribution tree`;
+  $("pic").src = `/${name}`;
+  $("code").textContent = `[![My contribution tree](${location.origin}/${name})](https://github.com/sushantshetty09/GitHub-Contribution-Tree)`;
+  $("edit").href = `https://github.com/${name}/${name}/edit/main/README.md`;
+  $("say").textContent = "";
+  $("out").hidden = false;
+});
+$("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("code").textContent);
+    $("say").textContent = "Copied. Now open your README and paste it.";
+  } catch {
+    getSelection().selectAllChildren($("code"));
+    $("say").textContent = "The line is selected. Copy it from the menu.";
+  }
+});
+</script>
+</body>
+</html>

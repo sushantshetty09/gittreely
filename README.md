@@ -11,19 +11,31 @@ One branch for every language. More commits, more leaves.
 
 [**Add it to your profile**](#add-it-to-your-profile) · [How to read it](#how-to-read-it) · [Architecture](#architecture) · [Contributing](#contributing)
 
-<img src="contribution-tree.gif" width="100%" alt="A tree with one branch per programming language. Each branch grows leaves as its commits are counted.">
+<img src="contribution-tree.gif" width="600" alt="A tree with one branch per programming language. Each branch grows leaves as its commits are counted.">
 
-<sub>Sample data. Your tree is drawn from your own public commits.</sub>
+*Sample data. Your tree is drawn from your own public commits.*
 
 </div>
 
 ## Add it to your profile
 
-It takes about two minutes, all in the browser.
+**1.** Copy this line and change `YOUR-NAME` to your GitHub username:
 
-**1.** Open your profile repo, the one with the same name as your username. Don't have one? [Create it](https://github.com/new), set it to **Public** and tick **Add a README file**.
+```markdown
+![My contribution tree](https://github-contribution-tree.vercel.app/YOUR-NAME)
+```
 
-**2.** Choose **Add file → Create new file**, name it `.github/workflows/tree.yml`, paste this and commit:
+**2.** Paste it into your profile README. That's it.
+
+Want to see your tree first? [**Open the tree page**](https://github-contribution-tree.vercel.app), type your username and tap **Copy**.
+
+> No profile README yet? [Create a public repo](https://github.com/new) with the same name as your username and tick **Add a README file**.
+
+<details>
+<summary>Prefer to run it in your own repo?</summary>
+<br>
+
+Add this file to your profile repo as `.github/workflows/tree.yml`. It redraws the tree every day.
 
 ```yaml
 name: Contribution tree
@@ -40,15 +52,13 @@ jobs:
       - uses: sushantshetty09/GitHub-Contribution-Tree@main
 ```
 
-**3.** Wait about a minute, until the **Actions** tab shows a green tick.
-
-**4.** Add this to your `README.md`, with your username in place of both `YOUR-NAME`s:
+When the **Actions** tab shows a green tick, add this to your README:
 
 ```html
 <img src="https://raw.githubusercontent.com/YOUR-NAME/YOUR-NAME/contribution-tree/tree.svg" width="100%" alt="My contribution tree">
 ```
 
-That's it. The tree redraws itself every day.
+</details>
 
 ## How to read it
 
@@ -64,26 +74,9 @@ Only public repos count, and forks are left out. A repo's commits are shared bet
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    api[("<b>GitHub GraphQL API</b><br/>public commits and languages")]
-    subgraph action["GitHub Action, once a day"]
-        fetch["<b>fetch.py</b><br/>counts commits<br/>per language"]
-        model["<b>model.py</b><br/>shapes the trunk,<br/>branches and leaves"]
-        render["<b>render.py</b><br/>draws the<br/>animated SVG"]
-        publish["<b>publish.sh</b><br/>saves the drawing"]
-        fetch --> model --> render --> publish
-    end
-    branch[("<b>contribution-tree branch</b><br/>holds the latest drawing")]
-    readme["<b>Your profile README</b>"]
-    site["<b>Your website</b>"]
-    api --> action
-    action --> branch
-    branch --> readme
-    branch -.-> site
-```
+<p align="center"><img src="architecture.svg" width="600" alt="Architecture: when someone opens your profile, the tree website checks the username, counts public commits through the GitHub API, shapes the tree, draws it and sends it back."></p>
 
-It's built with Python's standard library only, so there's nothing to install.
+It's built with Python's standard library only. A finished tree is kept for 6 hours, so profiles load quickly.
 
 ## Use it on a website
 
