@@ -108,4 +108,6 @@ Ideas, bug reports and pull requests are welcome. Start with [CONTRIBUTING.md](C
 
 ## License
 
-[MIT](LICENSE)
+All Rights Reserved — © 2026 Sushant Shetty. See [LICENSE](LICENSE) for full terms.
+
+You may run this GitHub Action for your own profile and open pull requests to help improve this repository, but copying, modifying, redistributing, or republishing the codebase as your own project is not permitted without written permission.
