@@ -1,0 +1,54 @@
+{
+ "login": "veteran",
+ "since": 2014,
+ "languages": [
+  {
+   "name": "Java",
+   "commits": 900,
+   "first_year": 2014,
+   "days_since": 800,
+   "repos": 9,
+   "color": "#b07219"
+  },
+  {
+   "name": "Shell",
+   "commits": 60,
+   "first_year": 2016,
+   "days_since": 420,
+   "repos": 4,
+   "color": "#89e051"
+  },
+  {
+   "name": "Go",
+   "commits": 1400,
+   "first_year": 2018,
+   "days_since": 200,
+   "repos": 14,
+   "color": "#00ADD8"
+  },
+  {
+   "name": "Rust",
+   "commits": 2100,
+   "first_year": 2020,
+   "days_since": 5,
+   "repos": 17,
+   "color": "#dea584"
+  },
+  {
+   "name": "Python",
+   "commits": 800,
+   "first_year": 2021,
+   "days_since": 12,
+   "repos": 10,
+   "color": "#3572A5"
+  },
+  {
+   "name": "TypeScript",
+   "commits": 260,
+   "first_year": 2024,
+   "days_since": 70,
+   "repos": 4,
+   "color": "#3178c6"
+  }
+ ]
+}

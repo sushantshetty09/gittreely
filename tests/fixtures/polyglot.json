@@ -1,0 +1,150 @@
+{
+ "login": "polyglot",
+ "since": 2017,
+ "languages": [
+  {
+   "name": "JavaScript",
+   "commits": 40,
+   "first_year": 2017,
+   "days_since": 0,
+   "repos": 1,
+   "color": "#f1e05a"
+  },
+  {
+   "name": "TypeScript",
+   "commits": 77,
+   "first_year": 2018,
+   "days_since": 83,
+   "repos": 2,
+   "color": "#3178c6"
+  },
+  {
+   "name": "Python",
+   "commits": 114,
+   "first_year": 2019,
+   "days_since": 166,
+   "repos": 3,
+   "color": "#3572A5"
+  },
+  {
+   "name": "Java",
+   "commits": 151,
+   "first_year": 2020,
+   "days_since": 249,
+   "repos": 4,
+   "color": "#b07219"
+  },
+  {
+   "name": "Kotlin",
+   "commits": 188,
+   "first_year": 2021,
+   "days_since": 332,
+   "repos": 5,
+   "color": "#A97BFF"
+  },
+  {
+   "name": "HTML",
+   "commits": 225,
+   "first_year": 2022,
+   "days_since": 415,
+   "repos": 6,
+   "color": "#e34c26"
+  },
+  {
+   "name": "CSS",
+   "commits": 262,
+   "first_year": 2023,
+   "days_since": 498,
+   "repos": 1,
+   "color": "#663399"
+  },
+  {
+   "name": "Dart",
+   "commits": 299,
+   "first_year": 2024,
+   "days_since": 581,
+   "repos": 2,
+   "color": "#00B4AB"
+  },
+  {
+   "name": "C",
+   "commits": 336,
+   "first_year": 2025,
+   "days_since": 664,
+   "repos": 3,
+   "color": "#555555"
+  },
+  {
+   "name": "C++",
+   "commits": 73,
+   "first_year": 2017,
+   "days_since": 47,
+   "repos": 4,
+   "color": "#f34b7d"
+  },
+  {
+   "name": "Go",
+   "commits": 110,
+   "first_year": 2018,
+   "days_since": 130,
+   "repos": 5,
+   "color": "#00ADD8"
+  },
+  {
+   "name": "Rust",
+   "commits": 147,
+   "first_year": 2019,
+   "days_since": 213,
+   "repos": 6,
+   "color": "#dea584"
+  },
+  {
+   "name": "Ruby",
+   "commits": 184,
+   "first_year": 2020,
+   "days_since": 296,
+   "repos": 1,
+   "color": "#701516"
+  },
+  {
+   "name": "Shell",
+   "commits": 221,
+   "first_year": 2021,
+   "days_since": 379,
+   "repos": 2,
+   "color": "#89e051"
+  },
+  {
+   "name": "Jupyter Notebook",
+   "commits": 258,
+   "first_year": 2022,
+   "days_since": 462,
+   "repos": 3,
+   "color": "#DA5B0B"
+  },
+  {
+   "name": "Lua",
+   "commits": 295,
+   "first_year": 2023,
+   "days_since": 545,
+   "repos": 4,
+   "color": "#000080"
+  },
+  {
+   "name": "PHP",
+   "commits": 332,
+   "first_year": 2024,
+   "days_since": 628,
+   "repos": 5,
+   "color": "#4F5D95"
+  },
+  {
+   "name": "Swift",
+   "commits": 69,
+   "first_year": 2025,
+   "days_since": 11,
+   "repos": 6,
+   "color": "#F05138"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+name: GitHub Contribution Tree
+description: Grow a living, animated tree from your commits. One branch per language, leaves for your commits.
+branding: { icon: git-branch, color: green }
+inputs:
+  username:
+    description: Whose tree to draw
+    default: ${{ github.repository_owner }}
+  token:
+    description: Token used to read contributions and save the drawing
+    default: ${{ github.token }}
+  branch:
+    description: Branch the drawing is saved to. It is overwritten on every run.
+    default: contribution-tree
+runs:
+  using: composite
+  steps:
+    - name: Draw the tree
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}
+        GITHUB_TOKEN: ${{ inputs.token }}
+        LOGIN: ${{ inputs.username }}
+        OUTPUT: ${{ runner.temp }}/tree.svg
+      run: python3 -m tree "$LOGIN" -o "$OUTPUT"
+    - name: Save the drawing
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        BRANCH: ${{ inputs.branch }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        OUTPUT: ${{ runner.temp }}/tree.svg
+      run: bash "$GITHUB_ACTION_PATH/publish.sh"

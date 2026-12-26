@@ -1,0 +1,22 @@
+{
+ "login": "newcomer",
+ "since": 2026,
+ "languages": [
+  {
+   "name": "Python",
+   "commits": 9,
+   "first_year": 2026,
+   "days_since": 3,
+   "repos": 1,
+   "color": "#3572A5"
+  },
+  {
+   "name": "HTML",
+   "commits": 4,
+   "first_year": 2026,
+   "days_since": 40,
+   "repos": 1,
+   "color": "#e34c26"
+  }
+ ]
+}
