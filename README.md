@@ -11,7 +11,7 @@
 [![Issues](https://img.shields.io/github/issues/sushantshetty09/gittreely?style=flat-square&labelColor=1d2b22&color=5f8f50)](https://github.com/sushantshetty09/gittreely/issues)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-5f8f50?style=flat-square&labelColor=1d2b22)
 
-[**See your tree**](https://github-contribution-tree.vercel.app) · [Quick start](#quick-start) · [GitHub Action](#github-action) · [Website component](#website-component) · [Architecture](#architecture)
+[**See your tree**](https://sushantshetty09.github.io/gittreely/) · [Quick start](#quick-start) · [GitHub Action](#github-action) · [Website component](#website-component) · [Architecture](#architecture)
 
 <img src="contribution-tree.svg" width="640" alt="An animated tree with one branch per programming language and leaves for the commits in each.">
 
@@ -43,7 +43,7 @@ Add these lines to your profile README and replace `YOUR-NAME` with your GitHub 
 
 Set `utc` to your time zone's offset from UTC in hours, such as `5.5` for India or `-5` for New York in winter. The tree page fills it in for you. If you leave it out, the sky starts by day in light mode and by night in dark mode.
 
-To preview your tree first, open the [tree page](https://github-contribution-tree.vercel.app), enter your username, then choose **Add to my README** or copy the lines yourself. Your tree also has its own page to share, at `github-contribution-tree.vercel.app/YOUR-NAME`. The page also shows your profile picture, public details and commits per language.
+To preview your tree first, open the [tree page](https://sushantshetty09.github.io/gittreely/), enter your username, then choose **Add to my README** or copy the lines yourself. Your tree also has its own page to share, at `sushantshetty09.github.io/gittreely/YOUR-NAME`. The page also shows your profile picture, public details and commits per language.
 
 > [!TIP]
 > No profile README yet? [Create a public repository](https://github.com/new) with the same name as your username and tick **Add a README file**.
