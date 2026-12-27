@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "cp web/github-tree.js public/",
+  "buildCommand": "mkdir -p public && cp -r packages/demo/public/. packages/github-tree/github-tree.js public/",
   "functions": { "api/svg.py": { "maxDuration": 30 } },
   "rewrites": [
     { "source": "/:username([A-Za-z0-9-]+)", "has": [{ "type": "header", "key": "accept", "value": ".*text/html.*" }], "destination": "/index.html" },

@@ -1,32 +1,53 @@
 name: Gittreely
-description: Grow a living, animated tree from your commits. One branch per language, leaves for your commits.
+description: Grow an animated tree from a GitHub user's public commits. One branch per language, leaves for the commits.
+author: Sushant Shetty
 branding: { icon: git-branch, color: green }
+
 inputs:
-  username:
+  github_user_name:
     description: Whose tree to draw
     default: ${{ github.repository_owner }}
-  token:
-    description: Token used to read contributions and save the drawing
-    default: ${{ github.token }}
+  outputs:
+    description: |
+      Pictures to draw, one per line. Options go after a question mark:
+        theme: auto, day or night. auto follows the viewer's light or dark mode
+        hour: the time in the sky, from 0 up to 24
+    default: |
+      tree.svg?theme=day
+      tree-dark.svg?theme=night
   branch:
-    description: Branch the drawing is saved to. It is overwritten on every run.
-    default: contribution-tree
+    description: Branch the pictures are saved to. It is overwritten on every run. Leave it empty to only draw them.
+    default: gittreely-output
+  github_token:
+    description: Token used to read contributions and save the pictures
+    default: ${{ github.token }}
+
+outputs:
+  folder:
+    description: Folder on the runner that holds the pictures
+    value: ${{ steps.draw.outputs.folder }}
+
 runs:
   using: composite
   steps:
     - name: Draw the tree
+      id: draw
       shell: bash
       env:
-        PYTHONPATH: ${{ github.action_path }}
-        GITHUB_TOKEN: ${{ inputs.token }}
-        LOGIN: ${{ inputs.username }}
-        OUTPUT: ${{ runner.temp }}/tree.svg
-      run: python3 -m tree "$LOGIN" -o "$OUTPUT"
-    - name: Save the drawing
+        PYTHONPATH: ${{ github.action_path }}/packages
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+        LOGIN: ${{ inputs.github_user_name }}
+        OUTPUTS: ${{ inputs.outputs }}
+      run: |
+        folder=$(mktemp -d)
+        python3 -m gittreely "$LOGIN" --outputs "$OUTPUTS" --folder "$folder"
+        echo "folder=$folder" >> "$GITHUB_OUTPUT"
+    - name: Save the pictures
+      if: inputs.branch != ''
       shell: bash
       env:
-        GITHUB_TOKEN: ${{ inputs.token }}
+        GITHUB_TOKEN: ${{ inputs.github_token }}
         BRANCH: ${{ inputs.branch }}
         DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        OUTPUT: ${{ runner.temp }}/tree.svg
-      run: bash "$GITHUB_ACTION_PATH/publish.sh"
+        FOLDER: ${{ steps.draw.outputs.folder }}
+      run: bash "$GITHUB_ACTION_PATH/packages/action/publish.sh"

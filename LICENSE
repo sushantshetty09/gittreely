@@ -14,10 +14,10 @@ Limited Permissions
 
 1. GitHub Action & Generated Output
    You may reference and execute this repository directly via GitHub Actions
-   (e.g., `uses: sushantshetty09/gittreely@main`) to generate a
+   (e.g., `uses: sushantshetty09/gittreely@v1`) to generate a
    contribution tree image for your own GitHub profile. You may display that
    generated SVG image on your GitHub profile README and personal website, and
-   you may include an unmodified copy of `web/github-tree.js` solely to render
+   you may include an unmodified copy of `packages/github-tree/github-tree.js` solely to render
    that generated SVG image on your website.
 
 2. Viewing & Contributing via Pull Requests

@@ -12,7 +12,7 @@ from .sky import SUNRISE, SUNSET, moving_sky, start
 W, H = 900, 580
 GUST = 13   # seconds between big gusts
 SHAKE = 2 * GUST   # seconds between shakes in a README picture
-LOW = 1.25   # hours the sun is low for, the same as in web/github-tree.js
+LOW = 1.25   # hours the sun is low for, the same as in packages/github-tree/github-tree.js
 
 LEAVES = ("M0 0C-5.6-3.4-6.4-10.5 0-18.5C6.4-10.5 5.6-3.4 0 0Z",
           "M0 0C-4.6-2.6-7.2-8.4-.8-19.5C5-13.5 5.4-4.6 0 0Z",
@@ -171,7 +171,7 @@ def draw(tree):
 
 
 def at_hour(svg, hour):
-    """Put the sun or moon where it stands at an hour from 0 to 24. The same sums as skyAt in web/github-tree.js."""
+    """Put the sun or moon where it stands at an hour from 0 to 24. The same sums as skyAt in packages/github-tree/github-tree.js."""
     is_day = SUNRISE <= hour < SUNSET
     part = (hour - SUNRISE) / (SUNSET - SUNRISE) if is_day else (hour - SUNSET) % 24 / (24 - SUNSET + SUNRISE)
     climb = math.sin(math.pi * part) ** .6

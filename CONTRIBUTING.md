@@ -3,17 +3,19 @@
 You need Python 3.11 or newer. There is nothing to install.
 
 ```bash
-python3 -m tree --data tests/fixtures/veteran.json -o tree.svg   # draw a sample, then open it in a browser
-python3 -m unittest                                              # run the tests
+PYTHONPATH=packages python3 -m gittreely --data tests/fixtures/veteran.json   # draws tree.svg; open it in a browser
+python3 -m unittest   # run the tests
 ```
 
 | File | What it does |
 |---|---|
-| `tree/fetch.py` | Reads public contributions from GitHub |
-| `tree/model.py` | Decides the shape: trunk, branches, leaves |
-| `tree/render.py` | Draws the animated SVG |
-| `tree/sky.py` | Moves the sun and moon in README pictures |
-| `web/github-tree.js` | Makes the tree react to scrolling, the cursor and shaking on websites |
+| `packages/gittreely/fetch.py` | Reads public contributions from GitHub |
+| `packages/gittreely/model.py` | Decides the shape: trunk, branches, leaves |
+| `packages/gittreely/render.py` | Draws the animated SVG |
+| `packages/gittreely/sky.py` | Moves the sun and moon in README pictures |
+| `packages/action`, `action.yml` | The GitHub Action |
+| `packages/demo` | The website |
+| `packages/github-tree/github-tree.js` | Makes the tree react to scrolling, the cursor and shaking on websites |
 
 ## Before you open a pull request
 
@@ -21,6 +23,10 @@ python3 -m unittest                                              # run the tests
 - Keep the SVG free of scripts, because GitHub shows it as an image.
 - Keep it to the Python standard library.
 - If you change how the tree looks, add a screenshot to the pull request.
+
+## Releasing
+
+Change `__version__` in `packages/gittreely/__init__.py`, then push a matching tag such as `v1.0.1`. The release workflow publishes it and moves `v1`, so everyone using `@v1` gets the update.
 
 ## License
 

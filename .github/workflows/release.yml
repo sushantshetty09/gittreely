@@ -1,0 +1,24 @@
+name: release
+
+on:
+  push: { tags: ["v*.*.*"] }
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -m unittest
+      - name: ensure the tag matches the version in the code
+        run: test "v$(PYTHONPATH=packages python3 -m gittreely --version)" = "$TAG"
+      - run: gh release create "$TAG" --title "$TAG" --generate-notes
+      - name: move the major version, such as v1, to this release
+        run: |
+          git tag -f "${TAG%%.*}"
+          git push -f origin "refs/tags/${TAG%%.*}"

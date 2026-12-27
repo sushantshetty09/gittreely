@@ -5,9 +5,9 @@ import unittest
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
-from tree.fetch import collect
-from tree.model import MAX_BRANCHES, MAX_LEAVES, MIN_BRANCHES, build, depth, leaf_count
-from tree.render import at_hour, draw, leaf_colour
+from gittreely.fetch import collect
+from gittreely.model import MAX_BRANCHES, MAX_LEAVES, MIN_BRANCHES, build, depth, leaf_count
+from gittreely.render import at_hour, draw, leaf_colour
 
 FIXTURES = pathlib.Path(__file__).parent / "fixtures"
 NOW = datetime(2026, 12, 26, tzinfo=timezone.utc)

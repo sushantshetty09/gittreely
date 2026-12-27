@@ -1,2 +1,5 @@
 __pycache__/
-/tree.svg
+/dist/
+/public/
+/_site/
+/*.svg

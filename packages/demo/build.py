@@ -1,11 +1,11 @@
-"""Build the GitHub Pages copy of the site: python .github/build_pages.py OUTPUT_FOLDER"""
+"""Build the GitHub Pages copy of the site: python packages/demo/build.py OUTPUT_FOLDER"""
 import json
 import pathlib
 import re
 import shutil
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 BASE = "/gittreely/"
 SERVER = "https://github-contribution-tree.vercel.app"   # draws the trees; the same address is in public/app.js
 
@@ -20,8 +20,8 @@ def policy():
 
 
 def build(out):
-    shutil.copytree(ROOT / "public", out, dirs_exist_ok=True)
-    shutil.copy(ROOT / "web" / "github-tree.js", out)
+    shutil.copytree(ROOT / "packages" / "demo" / "public", out, dirs_exist_ok=True)
+    shutil.copy(ROOT / "packages" / "github-tree" / "github-tree.js", out)
     for page in out.glob("*.html"):
         html = re.sub(r'(href|src)="/(?!/)', rf'\1="{BASE}', page.read_text(encoding="utf-8"))
         page.write_text(html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + policy(), 1), encoding="utf-8")

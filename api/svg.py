@@ -8,11 +8,11 @@ from html import escape
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlsplit
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "packages"))
 
-from tree.fetch import collect  # noqa: E402
-from tree.model import build  # noqa: E402
-from tree.render import at_hour, draw  # noqa: E402
+from gittreely.fetch import collect  # noqa: E402
+from gittreely.model import build  # noqa: E402
+from gittreely.render import at_hour, draw  # noqa: E402
 
 USERNAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})")
 FRESH, RETRY = 15 * 60, 60    # seconds a good tree and an error message are kept

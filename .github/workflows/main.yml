@@ -1,0 +1,62 @@
+name: main
+
+on:
+  push: { branches: ["**"] }
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -m unittest
+      - run: node --check packages/demo/public/app.js && node --check packages/github-tree/github-tree.js
+
+  test-action:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: draw the sample pictures
+        id: tree
+        uses: ./
+        with:
+          outputs: |
+            tree.svg?theme=day
+            tree-dark.svg?theme=night
+            tree-sunset.svg?hour=17.5
+          branch: ${{ github.ref == 'refs/heads/main' && github.repository == 'sushantshetty09/gittreely' && 'gittreely-output' || '' }}
+      - name: ensure the pictures exist
+        run: |
+          test -s "$FOLDER/tree.svg"
+          test -s "$FOLDER/tree-dark.svg"
+          test -s "$FOLDER/tree-sunset.svg"
+        env:
+          FOLDER: ${{ steps.tree.outputs.folder }}
+
+  deploy-demo:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.repository == 'sushantshetty09/gittreely'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency: { group: pages, cancel-in-progress: true }
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 packages/demo/build.py _site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).parent.parent
-spec = importlib.util.spec_from_file_location("build_pages", ROOT / ".github" / "build_pages.py")
+spec = importlib.util.spec_from_file_location("build_pages", ROOT / "packages" / "demo" / "build.py")
 pages = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pages)
 
@@ -23,4 +23,4 @@ class Pages(unittest.TestCase):
             self.assertEqual((out / "404.html").read_text(encoding="utf-8"), (out / "index.html").read_text(encoding="utf-8"))
 
     def test_the_page_and_the_build_use_the_same_server(self):
-        self.assertIn(f'"{pages.SERVER}"', (ROOT / "public" / "app.js").read_text(encoding="utf-8"))
+        self.assertIn(f'"{pages.SERVER}"', (ROOT / "packages" / "demo" / "public" / "app.js").read_text(encoding="utf-8"))

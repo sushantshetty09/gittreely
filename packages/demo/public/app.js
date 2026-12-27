@@ -204,6 +204,7 @@ const describe = (name, person, data) => {
 /** Shows a tree and the person behind it. Only a visitor's own tree comes with the README line. */
 const show = async (name, isOwn) => {
   const turn = ++latest;
+  $("u").value = isOwn ? name : "";       // the box never keeps a name that isn't on show
   $("state").textContent = isOwn ? "Growing your tree…" : "Growing the tree…";
   $("out").hidden = true;
   try {
@@ -235,7 +236,6 @@ function open(name, isOwn) {
 
 const showAddress = () => {
   const name = nameInAddress(), isOwn = Boolean(name) && !examples.some((button) => button.dataset.name === name);
-  $("u").value = isOwn ? name : "";
   show(name ?? FIRST, isOwn);
 };
 addEventListener("popstate", showAddress);
