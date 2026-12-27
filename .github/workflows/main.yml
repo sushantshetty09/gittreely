@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: python3 -m unittest
-      - run: node --check packages/demo/public/app.js && node --check packages/github-tree/github-tree.js
+      - run: for file in packages/demo/public/*.js packages/github-tree/*.js; do node --check "$file" || exit 1; done
 
   test-action:
     runs-on: ubuntu-latest
@@ -56,6 +56,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: python3 packages/demo/build.py _site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
       - id: deploy

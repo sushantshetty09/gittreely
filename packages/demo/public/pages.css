@@ -1,4 +1,5 @@
 /* About, Privacy and Terms. Colours match the home page. */
+@font-face{font-family:"Bricolage Grotesque";font-weight:400 800;font-display:swap;src:url(font/bricolage-grotesque.woff2) format("woff2")}
 :root{color-scheme:light dark;--sky-0:#cfe6f5;--sky-1:#f3f8f1;--ink:#16241c;--soft:#34493d;--grass:#5f8f50}
 @media(prefers-color-scheme:dark){:root{--sky-0:#0b1424;--sky-1:#1d3146;--ink:#eaf2ec;--soft:#b4c6bd;--grass:#2c4a35}}
 *{box-sizing:border-box}
