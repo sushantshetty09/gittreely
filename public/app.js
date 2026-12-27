@@ -2,12 +2,15 @@ const FIRST = "torvalds";   // the tree on show until a visitor asks for another
 const PICTURES = "https://avatars.githubusercontent.com/";
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-let latest = 0;
+const DAY_HOUR = 10, NIGHT_HOUR = 21.5;   // what the sky switch sets
+let latest = 0, chosenHour = null;        // null follows the visitor's clock
 
-/** Matches the page to the visitor's clock, like the tree's sky. */
+/** Matches the page to the tree's sky: the visitor's clock, or the sky switch once it is used. */
 function showTime() {
   const clock = new Date();
-  document.documentElement.dataset.time = skyAt(clock.getHours() + clock.getMinutes() / 60).time;
+  const { time } = skyAt(chosenHour ?? clock.getHours() + clock.getMinutes() / 60);
+  document.documentElement.dataset.time = time;
+  $("sky").setAttribute("aria-checked", time === "night");
 }
 
 /** Swaps in a person's tree once it has loaded. Resolves with the numbers it was drawn from. */
@@ -15,6 +18,7 @@ const grow = (name) => new Promise((resolve, reject) => {
   $("pic").querySelector(".next")?.remove();
   const tree = document.createElement("github-tree");
   tree.className = "next";
+  if (chosenHour !== null) tree.setAttribute("hour", chosenHour);
   tree.addEventListener("sky", showTime);
   tree.addEventListener("error", () => { tree.remove(); reject(new Error("The tree didn’t load. Check your connection and try again.")); });
   tree.addEventListener("load", () => {
@@ -29,7 +33,7 @@ const grow = (name) => new Promise((resolve, reject) => {
     tree.className = "";
     resolve(JSON.parse(tree.svg.querySelector("metadata")?.textContent || "null"));
   });
-  tree.setAttribute("src", `/${name}`);
+  tree.setAttribute("src", `/api/svg?username=${encodeURIComponent(name)}`);   // /name opens this page in a browser
   $("pic").append(tree);
 });
 
@@ -158,11 +162,28 @@ const showLine = (name, plan) => {
 };
 
 showTime();
+$("sky").addEventListener("click", () => {
+  chosenHour = $("sky").getAttribute("aria-checked") === "true" ? DAY_HOUR : NIGHT_HOUR;
+  for (const tree of $("pic").querySelectorAll("github-tree")) tree.setAttribute("hour", chosenHour);
+  showTime();
+});
+
+/** The project's real star count. The link just says "Star" if GitHub is busy. */
+api("repos/sushantshetty09/GitHub-Contribution-Tree").then((repo) => {
+  if (!repo) return;
+  const stars = repo.stargazers_count;
+  $("count").textContent = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(stars);
+  $("stars").setAttribute("aria-label", `Star this project on GitHub. Stars so far: ${stars}`);
+}).catch(() => {});
+
 const markExample = (name) => {
   for (const button of document.querySelectorAll(".examples button")) button.setAttribute("aria-pressed", button.dataset.name === name);
 };
-markExample(FIRST);
-Promise.all([grow(FIRST), profile(FIRST)]).then(([data, person]) => {
+/** The person in the address, as in /octocat. Null on the front page. */
+const nameInAddress = () => location.pathname.match(/^\/([A-Za-z0-9-]+)$/)?.[1] ?? null;
+
+if (!nameInAddress()) markExample(FIRST);
+if (!nameInAddress()) Promise.all([grow(FIRST), profile(FIRST)]).then(([data, person]) => {
   if (latest) return;
   describe(FIRST, person, data);
   $("plant").hidden = true;
@@ -197,9 +218,24 @@ const show = async (name, isOwn) => {
 };
 $("f").addEventListener("submit", (e) => {
   e.preventDefault();
-  show($("u").value.trim(), true);
+  open($("u").value.trim(), true);
 });
-for (const button of document.querySelectorAll(".examples button")) button.addEventListener("click", () => show(button.dataset.name, false));
+const examples = [...document.querySelectorAll(".examples button")];
+for (const button of examples) button.addEventListener("click", () => open(button.dataset.name, false));
+
+/** Shows a tree and puts its name in the address, so the page can be shared and reloaded. */
+function open(name, isOwn) {
+  if (nameInAddress() !== name) history.pushState(null, "", `/${name}`);
+  show(name, isOwn);
+}
+
+const showAddress = () => {
+  const name = nameInAddress(), isOwn = Boolean(name) && !examples.some((button) => button.dataset.name === name);
+  $("u").value = isOwn ? name : "";
+  show(name ?? FIRST, isOwn);
+};
+addEventListener("popstate", showAddress);
+if (nameInAddress()) showAddress();
 
 const selectLine = () => getSelection().selectAllChildren($("code"));
 

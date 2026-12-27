@@ -34,9 +34,15 @@ button,.btn{display:inline-block;font-weight:600;border:2px solid transparent;bo
 button:hover,.btn:hover{transform:translateY(-2px)}button:active,.btn:active{transform:none}
 
 .above{background:var(--sky-0)}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px var(--gut);font-weight:600}
-.brand{display:flex;align-items:center;gap:10px}header a{text-decoration:none}header a:hover{text-decoration:underline}
+header{display:flex;align-items:center;gap:12px;padding:20px var(--gut);font-weight:600}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}header a{text-decoration:none}header a:hover{text-decoration:underline}
 .star{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-weight:600;border-radius:8px;padding:8px 14px;background:#ffd866;color:#2b1d10;text-decoration:none!important;transition:transform .15s}.star:hover{transform:translateY(-2px)}.star:active{transform:none}
+.stars,.sky{height:44px;border:1px solid color-mix(in srgb,var(--edge) 45%,#0000);border-radius:22px;color:var(--ink)}
+.stars{display:inline-flex;align-items:center;gap:8px;padding:0 16px;background:var(--field);box-shadow:0 2px 6px #0003;text-decoration:none!important;white-space:nowrap;font-variant-numeric:tabular-nums;transition:transform .15s}
+.stars:hover{transform:translateY(-2px)}.stars:active{transform:none}.stars svg+svg{margin-right:-3px}
+.sky{position:relative;display:grid;grid-template-columns:1fr 1fr;place-items:center;flex:none;width:80px;padding:0;background:var(--sky-1);box-shadow:inset 0 2px 4px #0002}
+.sky:hover{transform:none}.sky::before{content:"";position:absolute;top:3px;left:3px;width:36px;height:36px;border-radius:50%;background:var(--field);box-shadow:0 2px 5px #0004;transition:transform .2s}
+.sky[aria-checked=true]::before{transform:translateX(36px)}.sky svg{position:relative;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .shake{position:relative;z-index:1;margin:-1px 0 0;padding:12px var(--gut);background:var(--grass-1);color:var(--shake,#10200f);font-size:16px}
 .shake p{margin:0;max-width:75ch}.shake{display:flex;flex-wrap:wrap;gap:12px 48px;justify-content:space-between;align-items:center}
 .examples{display:flex;flex-wrap:wrap;gap:8px;max-width:360px;margin-top:12px;font-size:15px}.examples span{flex-basis:100%;color:var(--soft)}
@@ -80,7 +86,9 @@ h3{font-size:1.2rem;font-weight:600;margin:0 0 4px}#added:empty,#say:empty{displ
 #names svg{width:18px;height:24px;flex:none}#names b{font-weight:600}
 @media(max-width:479px){.key div{grid-template-columns:110px 1fr;column-gap:16px}.key svg{width:110px;height:47px}.key text{font-size:15px}}
 dt{font-weight:600;font-size:1.1rem}dd{margin:0;color:var(--dust)}
-footer{margin-top:clamp(56px,7vw,96px);padding-top:18px;border-top:1px solid var(--root);display:flex;flex-wrap:wrap;gap:8px 28px;color:var(--dust);font-size:15px}
+footer{margin-top:clamp(56px,7vw,96px);padding-top:18px;border-top:1px solid var(--root);color:var(--dust);font-size:15px}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 28px;margin-bottom:12px;font-size:17px}footer nav a{padding:6px 0;text-decoration:none}footer nav a:hover{color:var(--paper);text-decoration:underline}
+.maker{display:flex;align-items:center;gap:8px;font-size:17px}footer .maker{margin:28px 0 0}.maker a{color:var(--paper);font-weight:600}
 @media(max-width:820px){
   .scene{grid-template-columns:minmax(0,1fr);background:linear-gradient(var(--grass-0),var(--grass-1)) bottom/100% 10.7vw no-repeat,linear-gradient(var(--sky-0),var(--sky-0) calc(100% - 64.4vw),var(--sky-1))}
   .ask{padding:12px var(--gut) 20px}.ask p{max-width:none}form{max-width:none}
@@ -94,7 +102,14 @@ footer{margin-top:clamp(56px,7vw,96px);padding-top:18px;border-top:1px solid var
 <body>
 <main>
   <div class="above">
-    <header><span class="brand"><img src="/logo.svg" width="36" height="36" alt="">GitHub Contribution Tree</span><a class="star" href="https://github.com/sushantshetty09/GitHub-Contribution-Tree" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.800 9.200l7.100-.9z"/></svg><span>Star<span class="more"> it on GitHub</span></span></a></header>
+    <header>
+      <span class="brand"><img src="/logo.svg" width="36" height="36" alt=""><span class="more">GitHub Contribution Tree</span></span>
+      <a class="stars" id="stars" href="https://github.com/sushantshetty09/GitHub-Contribution-Tree" target="_blank" rel="noopener" aria-label="Star this project on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.800 9.200l7.100-.9z"/></svg><span id="count">Star</span></a>
+      <button class="sky" id="sky" type="button" role="switch" aria-checked="false" aria-label="Night sky">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>
+      </button>
+    </header>
     <div class="scene">
       <div class="ask">
         <h1>Your commits, grown into a tree</h1>
@@ -162,7 +177,11 @@ footer{margin-top:clamp(56px,7vw,96px);padding-top:18px;border-top:1px solid var
         <div><svg viewBox="0 0 150 64" role="img" aria-label="First language on the low branch, newest at the top"><path class="wood" stroke-width="5" d="M75 62V8"/><path class="wood" d="M75 48C52 44 40 40 28 32M75 28C96 26 108 20 120 10"/><use href="#leaf" transform="translate(30 33)rotate(-50)scale(0.9)" fill="#d1322e"/><use href="#leaf" transform="translate(44 40)rotate(-10)scale(0.9)" fill="#d1322e"/><use href="#leaf" transform="translate(118 12)rotate(50)scale(0.9)" fill="#24bbda"/><use href="#leaf" transform="translate(104 20)rotate(10)scale(0.9)" fill="#24bbda"/><text x="26" y="58">first</text><text x="124" y="34">newest</text></svg><dt>Branch height</dt><dd>When you started. Your first language is the lowest leafy branch, and your newest is at the top.</dd></div>
       </dl>
     </section>
-    <footer><span>Not affiliated with GitHub or the people shown as examples.</span><a href="https://github.com/sushantshetty09/GitHub-Contribution-Tree/issues">Report a problem</a><span>© 2026 Sushant Shetty. All Rights Reserved.</span><a href="https://github.com/sushantshetty09/GitHub-Contribution-Tree/blob/main/LICENSE">License</a></footer>
+    <footer>
+      <nav aria-label="About this site"><a href="/about.html">About</a><a href="https://github.com/sushantshetty09/GitHub-Contribution-Tree/issues" target="_blank" rel="noopener">Support</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
+      <p>Not affiliated with GitHub or the people shown as examples. © 2026 Sushant Shetty. All Rights Reserved. <a href="https://github.com/sushantshetty09/GitHub-Contribution-Tree/blob/main/LICENSE">License</a></p>
+      <p class="maker"><img src="/logo.svg" width="28" height="28" alt="">Made by <a href="https://github.com/sushantshetty09" target="_blank" rel="noopener">Sushant Shetty</a></p>
+    </footer>
   </div>
 </main>
 <script src="/github-tree.js"></script>

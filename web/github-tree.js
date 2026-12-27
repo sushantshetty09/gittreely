@@ -64,6 +64,7 @@ class GitHubTree extends HTMLElement {
     let springs = [["--wind", 0.03, 0.92], ["--wind-b", 0.05, 0.92], ["--wind-w", 0.1, 0.93]]
       .map(([name, pull, keep]) => ({ name, pull, keep, bend: 0, speed: 0 }));
     const tick = () => {
+      if (!this.svg) return;                   // the tree was taken off the page
       push *= 0.9;
       springs = springs.map((s) => {
         const speed = (s.speed + (push - s.bend) * s.pull) * s.keep;

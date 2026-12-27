@@ -14,6 +14,15 @@ def load(name):
     return json.loads((FIXTURES / f"{name}.json").read_text())
 
 
+class Routes(unittest.TestCase):
+    def test_a_browser_gets_the_page_and_a_readme_gets_the_picture(self):
+        page, picture_ = json.loads((FIXTURES.parent.parent / "vercel.json").read_text())["rewrites"]
+        self.assertEqual(page["source"], picture_["source"])
+        self.assertEqual(page["destination"], "/index.html")
+        self.assertEqual(page["has"][0]["key"], "accept")
+        self.assertNotIn("has", picture_)
+
+
 class Web(unittest.TestCase):
     def setUp(self):
         SAVED.clear()
