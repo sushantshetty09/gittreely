@@ -110,7 +110,7 @@ const showNames = (data) => {
 };
 
 /** The line carries its owner's time zone, because a picture on GitHub can't read a clock. */
-const lineFor = (name) => `[![My contribution tree](${location.origin}/${name}?utc=${-new Date().getTimezoneOffset() / 60})](${location.origin})`;
+const lineFor = (name) => `### My contribution tree\n\n[![My contribution tree](${location.origin}/${name}?utc=${-new Date().getTimezoneOffset() / 60})](${location.origin})`;
 
 const api = async (path) => {
   const res = await fetch(`https://api.github.com/${path}`);

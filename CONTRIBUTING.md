@@ -12,6 +12,7 @@ python3 -m unittest                                              # run the tests
 | `tree/fetch.py` | Reads public contributions from GitHub |
 | `tree/model.py` | Decides the shape: trunk, branches, leaves |
 | `tree/render.py` | Draws the animated SVG |
+| `tree/sky.py` | Moves the sun and moon in README pictures |
 | `web/github-tree.js` | Makes the tree react to scrolling, the cursor and shaking on websites |
 
 ## Before you open a pull request

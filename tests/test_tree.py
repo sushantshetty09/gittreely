@@ -81,15 +81,22 @@ class Drawing(unittest.TestCase):
         ids = [set(re.findall(r'id="([^"]+)"', draw(build(load(n), 2026)))) for n in ("veteran", "empty")]
         self.assertFalse(ids[0] & ids[1])
 
-    def test_leaves_fall_only_after_a_shake(self):
+    def test_leaves_on_a_web_page_fall_only_after_a_shake(self):
         svg = draw(build(load("veteran"), 2026))
         self.assertIn('class="fall"', svg)
-        self.assertEqual(re.findall(r"([^{}]*)\{[^{}]*animation(?:-name)?:fall\b", svg[:svg.index("</style>")]), [".shaken .fall"])
+        self.assertEqual(re.findall(r"\s*([^{}]*)\{[^{}]*animation(?:-name)?:fall\b", svg[:svg.index("</style>")]), [".shaken .fall", "svg:not(.live) .fall"])
 
     def test_only_a_picture_shakes_by_itself(self):
         svg = draw(build(load("veteran"), 2026))
-        for rule in ("svg:not(.live) .fall{animation-name:shed", "svg:not(.live) :is(.t,.b,.w){animation-name:var(--k),jolt"):
+        for rule in ("svg:not(.live) :nth-child(even)>.fall{animation-name:shed", "svg:not(.live) :is(.t,.b,.w){animation-name:var(--k),jolt"):
             self.assertIn(rule, svg)
+
+    def test_sun_and_moon_move_in_a_picture_from_the_hour_given(self):
+        svg = draw(build(load("veteran"), 2026))
+        for part in ("sky-orb", "sky-sun", "sky-moon", "sky-cast", "sky-s0"):
+            self.assertIn(f"@keyframes {part}{{", svg)
+            self.assertIn(f"{{animation:{part} ", svg)
+        self.assertIn("--start:-30.00s", at_hour(svg, 12))
 
     def test_sky_follows_the_hour(self):
         svg = draw(build(load("veteran"), 2026))

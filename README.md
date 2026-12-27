@@ -13,7 +13,7 @@
 
 [**See your tree**](https://github-contribution-tree.vercel.app) · [Quick start](#quick-start) · [GitHub Action](#github-action) · [Website component](#website-component) · [Architecture](#architecture)
 
-<img src="contribution-tree.gif" width="640" alt="An animated tree with one branch per programming language and leaves for the commits in each.">
+<img src="contribution-tree.svg" width="640" alt="An animated tree with one branch per programming language and leaves for the commits in each.">
 
 <sub>Drawn from sample data. Yours is drawn from your own public commits.</sub>
 
@@ -26,22 +26,24 @@ Each branch is a programming language, and each branch grows leaves as you commi
 - **One line to install.** Paste an image link into your profile. No account or token needed.
 - **Always in sync.** New commits show up by themselves, on every profile that uses a tree.
 - **Your own shape.** Your username sets how the tree grows, and your commits fill it in.
-- **Day and night.** The sun and moon follow your local time on your profile, and the visitor's clock on websites.
-- **Shakes by itself.** On your profile, the tree shakes and drops leaves every 26 seconds.
+- **Day and night.** On your profile, the sun and moon cross the sky once a minute, starting from your local time. On websites the sky follows the visitor's clock.
+- **Shakes by itself.** On your profile, leaves keep falling, and the tree shakes more loose every 26 seconds.
 - **Interactive on websites.** The tree bends as people scroll, and drops leaves when they shake their phone.
 - **No dependencies.** It's written with Python's standard library only.
 
 ## Quick start
 
-Add this line to your profile README and replace `YOUR-NAME` with your GitHub username:
+Add these lines to your profile README and replace `YOUR-NAME` with your GitHub username:
 
 ```markdown
+### My contribution tree
+
 ![My contribution tree](https://github-contribution-tree.vercel.app/YOUR-NAME?utc=5.5)
 ```
 
-Set `utc` to your time zone's offset from UTC in hours, such as `5.5` for India or `-5` for New York in winter. The tree page fills it in for you. If you leave it out, the tree shows the sun in light mode and the moon in dark mode.
+Set `utc` to your time zone's offset from UTC in hours, such as `5.5` for India or `-5` for New York in winter. The tree page fills it in for you. If you leave it out, the sky starts by day in light mode and by night in dark mode.
 
-To preview your tree first, open the [tree page](https://github-contribution-tree.vercel.app), enter your username, then choose **Add to my README** or copy the line yourself. The page also shows your profile picture, public details and commits per language.
+To preview your tree first, open the [tree page](https://github-contribution-tree.vercel.app), enter your username, then choose **Add to my README** or copy the lines yourself. The page also shows your profile picture, public details and commits per language.
 
 > [!TIP]
 > No profile README yet? [Create a public repository](https://github.com/new) with the same name as your username and tick **Add a README file**.
@@ -113,7 +115,48 @@ Phones share motion data only with HTTPS pages, and iPhone visitors must tap the
 
 ## Architecture
 
-<a href="architecture.svg"><img src="architecture.svg" width="100%" alt="Architecture diagram. Profile READMEs and the tree page ask Vercel for a tree. An edge cache answers for 15 minutes, then a Python function counts commits through the GitHub GraphQL API and draws the SVG. The tree page reads public profiles from the GitHub REST API. A GitHub Action can run the same steps in your own repository."></a>
+```mermaid
+flowchart TB
+    subgraph client["Client"]
+        readme["Profile README<br/>tree shown as an image"]
+        page["Tree page<br/>index.html, app.js<br/>github-tree.js"]
+    end
+
+    subgraph vercel["Vercel"]
+        cdn[("Edge cache<br/>15 minutes")]
+        static["Static files"]
+        subgraph fn["Python function"]
+            svg["api/svg.py<br/>checks name, reuses trees"]
+            fetch["tree/fetch.py<br/>counts public commits"]
+            model["tree/model.py<br/>shapes the tree"]
+            render["tree/render.py<br/>draws the SVG"]
+            svg --> fetch --> model --> render
+        end
+    end
+
+    subgraph github["GitHub"]
+        graphql["GraphQL API<br/>commits and languages"]
+        rest["REST API<br/>public profile and README"]
+    end
+
+    readme -->|"GET /NAME"| cdn
+    page -->|"GET /NAME"| cdn
+    page -->|"page files"| static
+    cdn -->|"missing or expired"| svg
+    fetch -->|"server token"| graphql
+    page -->|"browser, no token"| rest
+```
+
+The [GitHub Action](#github-action) runs the same steps in your own repository, without the hosted site:
+
+```mermaid
+flowchart LR
+    workflow["Your workflow<br/>on a schedule"] --> tree["python3 -m tree<br/>fetch, model, render"]
+    tree --> publish["publish.sh<br/>pushes tree.svg"]
+    publish --> branch[("contribution-tree<br/>branch")]
+    branch --> show["README or website"]
+    tree <-->|"workflow token"| api["GitHub GraphQL API"]
+```
 
 1. **Request.** A README or the tree page asks for `/YOUR-NAME`. If the tree was drawn in the last 15 minutes, the cache answers straight away.
 2. **Count.** Otherwise [`api/svg.py`](api/svg.py) checks the username, and [`fetch.py`](tree/fetch.py) counts public commits year by year through GitHub's GraphQL API.

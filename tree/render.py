@@ -7,11 +7,12 @@ import re
 from html import escape
 
 from .model import CENTRE, GROUND, at
+from .sky import SUNRISE, SUNSET, moving_sky, start
 
 W, H = 900, 580
 GUST = 13   # seconds between big gusts
 SHAKE = 2 * GUST   # seconds between shakes in a README picture
-SUNRISE, SUNSET, LOW = 6, 18, 1.25   # hours, the same as in web/github-tree.js
+LOW = 1.25   # hours the sun is low for, the same as in web/github-tree.js
 
 LEAVES = ("M0 0C-5.6-3.4-6.4-10.5 0-18.5C6.4-10.5 5.6-3.4 0 0Z",
           "M0 0C-4.6-2.6-7.2-8.4-.8-19.5C5-13.5 5.4-4.6 0 0Z",
@@ -57,11 +58,15 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 @keyframes shade{0%%,100%%{transform:translateX(-2px)}14%%{transform:translateX(4px)}24%%{transform:none}40%%{transform:translateX(13px)}50%%{transform:translateX(7px)}58%%{transform:translateX(11px)}76%%{transform:translateX(-4px)}88%%{transform:translateX(2px)}}
 svg:not(.live) :is(.t,.b,.w){animation-name:var(--k),jolt;animation-duration:%ds,%ds}.t{--j:.7deg}.b{--j:1.4deg}.w{--j:2.6deg}
 @keyframes jolt{0%%,28%%,37%%,100%%{rotate:0deg}28.9%%{rotate:calc(var(--j)*2.6)}29.9%%{rotate:calc(var(--j)*-2.6)}30.9%%{rotate:calc(var(--j)*2.3)}31.9%%{rotate:calc(var(--j)*-2)}33%%{rotate:calc(var(--j)*1.5)}34.2%%{rotate:calc(var(--j)*-1)}35.6%%{rotate:calc(var(--j)*.5)}}
-svg:not(.live) .fall{animation-name:shed;animation-iteration-count:infinite;animation-duration:%ds!important}
+svg:not(.live) .fall{animation-name:fall;animation-iteration-count:infinite;animation-delay:calc(3.5s + var(--i)*.35s)!important}
+svg:not(.live) :nth-child(even)>.fall{animation-name:shed;animation-duration:%ds!important;animation-delay:calc(var(--i)*.05s)!important}
 @keyframes shed{0%%,18%%{transform:none;opacity:0}19%%{opacity:1}22.3%%{transform:translate(calc(var(--s)*46px),calc(var(--d)*.2)) rotate(70deg)}26.6%%{transform:translate(calc(var(--s)*8px),calc(var(--d)*.46)) rotate(-35deg)}31%%{transform:translate(calc(var(--s)*62px),calc(var(--d)*.74)) rotate(80deg)}34.8%%,39.6%%{transform:translate(calc(var(--s)*34px),var(--d)) rotate(100deg);opacity:1}42%%,100%%{transform:translate(calc(var(--s)*34px),var(--d)) rotate(100deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.fall{display:none}}
 """ % (THEMES, CENTRE, GROUND + 4, FLAT, GUST, GUST, GUST, SHAKE, SHAKE)
 
+
+PALETTES = {time: dict(pair.split(":", 1) for pair in colours.split(";")) for time, colours in (("day", DAY), ("low", LOW_SUN), ("night", NIGHT))}
+MOVING_SKY = moving_sky(PALETTES, FLAT)
 
 SKY_LIGHT = ('<g class="orb"><g class="rise"><circle class="halo" r="125" fill="url(#beam)"/>'
              '<g class="sun"><circle r="33" fill="#ffe08a"/><circle r="28" fill="#fff6d6"/></g>'
@@ -126,7 +131,7 @@ def draw(tree):
             f'{used} language{"s" if used > 1 else ""} · growing since {tree["since"]}')
     lag = lambda x: f"{(x - CENTRE) / 260 - 3:.2f}s"      # a gust reaches the left side first
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" '
-         f'aria-label="{login}\'s contribution tree. {note}.">', f"<metadata>{escape(json.dumps(numbers(tree)))}</metadata><style>{CSS}</style><defs>",
+         f'aria-label="{login}\'s contribution tree. {note}.">', f"<metadata>{escape(json.dumps(numbers(tree)))}</metadata><style>{MOVING_SKY}{CSS}</style><defs>",
          '<linearGradient id="sky" x2="0" y2="1"><stop class="s0"/><stop class="s1" offset="1"/></linearGradient>',
          '<linearGradient id="gnd" x2="0" y2="1"><stop class="g0"/><stop class="g1" offset="1"/></linearGradient>',
          '<linearGradient id="bark"><stop stop-color="#8d6a4c"/><stop offset=".45" stop-color="#6d4e37"/><stop offset="1" stop-color="#452f21"/></linearGradient>',
@@ -150,14 +155,14 @@ def draw(tree):
 
     o.append(f'<g transform="translate({CENTRE} {GROUND})scale({k:.3f})translate({-CENTRE} {-GROUND})">')
     origin = lambda p: f"transform-origin:{p[0]:.1f}px {p[1]:.1f}px"
-    o.append(f'<g class="t lit" style="{origin(tree["trunk"][0])};animation-delay:-3s">')
+    o.append(f'<g class="lit"><g class="t" style="{origin(tree["trunk"][0])};animation-delay:-3s">')
     order = sorted(range(n), key=lambda i: (i % 3, i))
     for pos, i in enumerate(order):
         if pos == n // 2:
             o += trunk(tree)
         o.append(branch_svg(branches[i], .25 + i * .16, lag, origin))
     o += tags(tree, k, origin)
-    o.append("</g></g>")
+    o.append("</g></g></g>")
     o += falling(tree, k) + grass(rnd, 46, GROUND + 6, GROUND + 30)
     o.append('<g mask="url(#edge)"><g class="orb"><circle class="wash" r="640" fill="url(#beam)"/></g></g>')     # light falling on the tree and grass
     o.append(f'<text class="ink" x="28" y="{H - 34}" font-size="17" font-weight="700">@{login}</text>'
@@ -175,7 +180,7 @@ def at_hour(svg, hour):
     is_low = is_day and min(hour - SUNRISE, SUNSET - hour) < LOW
     lean = max(-1.5, min(1.5, .7 * (450 - x) / (470 - y)))
     return svg.replace("<svg ", f'<svg class="{"low-sun" if is_low else "day" if is_day else "night"}" '
-                       f'style="--lx:{x:.1f}px;--ly:{y:.1f}px;--lean:{lean:.3f};--high:{.45 + .55 * climb:.2f}" ', 1)
+                       f'style="--lx:{x:.1f}px;--ly:{y:.1f}px;--lean:{lean:.3f};--high:{.45 + .55 * climb:.2f};{start(hour)}" ', 1)
 
 
 def numbers(tree):
@@ -284,7 +289,7 @@ def grass(rnd, n, y0, y1):
 
 
 def falling(tree, k):
-    """Loose leaves drop when the tree shakes: by itself in a picture, or when web/github-tree.js adds the class "shaken"."""
+    """Loose leaves. In a picture half fall all the time and half when it shakes. On a web page they wait for the class "shaken"."""
     rnd, out = tree["rnd"], []
     pool = [(b, l) for b in tree["branches"] for t in b["twigs"] for l in t["leaves"]]
     if not pool:
@@ -294,6 +299,6 @@ def falling(tree, k):
         b, l = rnd.choice(ageing if ageing and i % 3 else pool)
         x, y = CENTRE + (l["x"] - CENTRE) * k, GROUND + (l["y"] - GROUND) * k
         fill = leaf_colour(b["lang"]["color"], b["depth"], b["autumn"], 0, 0)
-        out.append(f'<g transform="translate({x:.0f} {y:.0f})" fill="{fill}"><g class="fall" style="--d:{GROUND + rnd.uniform(4, 40) - y:.0f}px;--s:{rnd.choice((-1, 1)) * rnd.uniform(.5, 1.5):.2f};'
+        out.append(f'<g transform="translate({x:.0f} {y:.0f})" fill="{fill}"><g class="fall" style="--i:{i};--d:{GROUND + rnd.uniform(4, 40) - y:.0f}px;--s:{rnd.choice((-1, 1)) * rnd.uniform(.5, 1.5):.2f};'
                    f'animation-duration:{rnd.uniform(5, 9):.1f}s;animation-delay:{i * .09:.2f}s"><use href="#l{l["shape"]}"/></g></g>')
     return out
