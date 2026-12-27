@@ -1,6 +1,7 @@
 """Read a developer's public GitHub history and summarise it per language."""
 import json
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 API = "https://api.github.com/graphql"
@@ -38,9 +39,15 @@ def collect(login, token, now=None, query=graphql):
     if not user:
         raise SystemExit(f"No GitHub user called '{login}'")
     since, langs = int(user["createdAt"][:4]), {}
-    for year in range(since, now.year + 1):
+
+    def ask(year):
         end = now.strftime("%Y-%m-%dT%H:%M:%SZ") if year == now.year else f"{year}-12-31T23:59:59Z"
-        data = query(YEAR, {"login": login, "from": f"{year}-01-01T00:00:00Z", "to": end}, token)
+        return query(YEAR, {"login": login, "from": f"{year}-01-01T00:00:00Z", "to": end}, token)
+
+    years = range(since, now.year + 1)
+    with ThreadPoolExecutor(6) as pool:            # several years at once, so older accounts load quickly
+        answers = list(pool.map(ask, years))
+    for year, data in zip(years, answers):
         for item in data["user"]["contributionsCollection"]["commitContributionsByRepository"]:
             add_repo(langs, item, year, now)
     return summary(login, since, langs)
