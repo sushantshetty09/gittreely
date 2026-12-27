@@ -18,13 +18,28 @@ HALVES = ("M0 0C6-3.4 6.4-10.5 0-18.5Q1-9 0 0Z",
           "M0 0C5.4-4.6 5-13.5-.8-19.5Q1-9 0 0Z",
           "M0 0C5.8-2.8 7-9.8 .6-16.8Q1-8 0 0Z")
 
+FLAT = .13   # how far a shadow reaches down the grass for each unit of tree height
+
+DAY = ("--s0:#cfe6f5;--s1:#f3f8f1;--h1:#bfd8c0;--h2:#a3c69a;--g0:#86b26d;--g1:#5f8f50;--ink:#16241c;--soft:#21382b;--gr:#5a8a49;"
+       "--sh:#1f3a22;--shade:.2;--star:0;--sun:1;--beam:#fff0b8;--halo:.9;--wash:.3;--lit:none")
+LOW_SUN = ("--s0:#8fa3d4;--s1:#ffd2a1;--h1:#c9a08f;--h2:#a39a6d;--g0:#90a35c;--g1:#668c50;--ink:#16241c;--soft:#21382b;--gr:#5c7a3f;"
+           "--sh:#33291f;--shade:.28;--star:0;--sun:1;--beam:#ffb35c;--halo:1;--wash:.55;--lit:sepia(.18) saturate(1.15)")
+NIGHT = ("--s0:#0b1424;--s1:#1d3146;--h1:#1a2f3d;--h2:#1b3532;--g0:#2c4a35;--g1:#1b3125;--ink:#eaf2ec;--soft:#a9bdb3;--gr:#35573c;"
+         "--sh:#02060a;--shade:.5;--star:.8;--sun:0;--beam:#bcd2ff;--halo:.75;--wash:.42;--lit:brightness(.68) saturate(.8)")
+# A README picture can only follow the viewer's theme. On a web page github-tree.js sets the class from the clock.
+THEMES = f"svg{{{DAY}}}@media(prefers-color-scheme:dark){{svg{{{NIGHT}}}}}svg.day{{{DAY}}}svg.low-sun{{{LOW_SUN}}}svg.night{{{NIGHT}}}"
+
 CSS = """
 text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.s0{stop-color:#cfe6f5}.s1{stop-color:#f3f8f1}.h1{fill:#bfd8c0}.h2{fill:#a3c69a}.g0{stop-color:#86b26d}.g1{stop-color:#5f8f50}
-.ink{fill:#16241c}.soft{fill:#21382b}.sun{fill:#fff3c4}.star{opacity:0}.sh{fill:#1f3a22;opacity:.13}.gr{stroke:#5a8a49}
-@media(prefers-color-scheme:dark){.s0{stop-color:#0b1424}.s1{stop-color:#1d3146}.h1{fill:#1a2f3d}.h2{fill:#1b3532}
-.g0{stop-color:#2c4a35}.g1{stop-color:#1b3125}.ink{fill:#eaf2ec}.soft{fill:#a9bdb3}.sun{fill:#e9edf5}.star{opacity:.8}
-.sh{fill:#040a08;opacity:.3}.gr{stroke:#35573c}.lit{opacity:.88}}
+%s
+.s0{stop-color:var(--s0)}.s1{stop-color:var(--s1)}.h1{fill:var(--h1)}.h2{fill:var(--h2)}.g0{stop-color:var(--g0)}.g1{stop-color:var(--g1)}
+.ink{fill:var(--ink)}.soft{fill:var(--soft)}.gr{stroke:var(--gr)}.star{opacity:var(--star)}.sun{opacity:var(--sun)}.moon{opacity:calc(1 - var(--sun))}
+.beam{stop-color:var(--beam)}.halo{opacity:var(--halo)}.wash{opacity:var(--wash)}.lit{filter:var(--lit)}
+.orb{transform:translate(var(--lx,118px),var(--ly,96px));transition:transform .6s ease-out}
+.rise{animation:rise 3.5s cubic-bezier(.2,.7,.2,1) both}@keyframes rise{from{transform:translateY(380px)}}
+.wash{animation:glow 3.5s ease-in both}@keyframes glow{from{opacity:0}}
+.sh{fill:var(--sh);opacity:calc(var(--shade)*var(--high,1))}
+.cast{transform-origin:%dpx %dpx;transform:matrix(1,0,calc(var(--lean,.62)/%s),1,0,0);transition:transform .6s ease-out}
 .t,.b,.w{animation:var(--k) %ds cubic-bezier(.45,0,.55,1) infinite}
 .t{--k:trunk;rotate:calc(var(--wind,0)*1.1deg)}.b{--k:branch;rotate:calc(var(--wind-b,0)*2.1deg)}.w{--k:twig;rotate:calc(var(--wind-w,0)*4.6deg)}
 .grow:nth-child(even)>.b{rotate:calc(var(--wind-b,0)*2.7deg)}.w:nth-child(even){rotate:calc(var(--wind-w,0)*3.4deg)}
@@ -39,7 +54,13 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .shade{animation:shade %ds cubic-bezier(.45,0,.55,1) infinite;translate:calc(var(--wind,0)*7px)}
 @keyframes shade{0%%,100%%{transform:translateX(-2px)}14%%{transform:translateX(4px)}24%%{transform:none}40%%{transform:translateX(13px)}50%%{transform:translateX(7px)}58%%{transform:translateX(11px)}76%%{transform:translateX(-4px)}88%%{transform:translateX(2px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.fall{display:none}}
-""" % (GUST, GUST)
+""" % (THEMES, CENTRE, GROUND + 4, FLAT, GUST, GUST)
+
+
+SKY_LIGHT = ('<g class="orb"><g class="rise"><circle class="halo" r="125" fill="url(#beam)"/>'
+             '<g class="sun"><circle r="33" fill="#ffe08a"/><circle r="28" fill="#fff6d6"/></g>'
+             '<g class="moon"><circle r="30" fill="#eef2fa"/><g fill="#c6d0e3"><circle cx="-10" cy="-8" r="7.5"/><circle cx="9" cy="-13" r="4"/>'
+             '<circle cx="12" cy="6" r="6.5"/><circle cx="-6" cy="12" r="4.5"/><circle cx="-19" cy="7" r="3"/><circle cx="3" cy="-1" r="2.500"/></g></g></g></g>')
 
 
 def leaf_colour(hexcol, depth, autumn, tone, light):
@@ -103,6 +124,9 @@ def draw(tree):
          '<linearGradient id="sky" x2="0" y2="1"><stop class="s0"/><stop class="s1" offset="1"/></linearGradient>',
          '<linearGradient id="gnd" x2="0" y2="1"><stop class="g0"/><stop class="g1" offset="1"/></linearGradient>',
          '<linearGradient id="bark"><stop stop-color="#8d6a4c"/><stop offset=".45" stop-color="#6d4e37"/><stop offset="1" stop-color="#452f21"/></linearGradient>',
+         '<radialGradient id="beam"><stop class="beam" stop-opacity=".75"/><stop class="beam" offset=".25" stop-opacity=".34"/><stop class="beam" offset=".6" stop-opacity=".09"/><stop class="beam" offset="1" stop-opacity="0"/></radialGradient>',
+         '<linearGradient id="fade"><stop stop-color="#000"/><stop offset=".22" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient>',
+         f'<mask id="edge" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><rect width="{W}" height="{H}" fill="url(#fade)"/></mask>',
          '<filter id="soft" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="5 2.2"/></filter>',
          f'<clipPath id="card"><rect width="{W}" height="{H}" rx="16"/></clipPath>']
     for i in range(3):
@@ -113,7 +137,7 @@ def draw(tree):
     o.append(f'</defs><g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="url(#sky)"/>')
     for _ in range(38):
         o.append(f'<circle class="star" cx="{rnd.uniform(0, W):.0f}" cy="{rnd.uniform(0, 300):.0f}" r="{rnd.uniform(.5, 1.3):.1f}" fill="#fff"/>')
-    o.append('<circle class="sun" cx="118" cy="96" r="58" opacity=".22"/><circle class="sun" cx="118" cy="96" r="30"/>')
+    o.append(SKY_LIGHT)
     o.append(f'<path class="h1" d="M0 446Q160 384 340 432T660 424T{W} 408V{H}H0Z"/><path class="h2" d="M0 470Q220 420 460 462T{W} 446V{H}H0Z"/>')
     o.append(f'<path d="M0 {GROUND - 2}Q{CENTRE} {GROUND - 22} {W} {GROUND - 2}V{H}H0Z" fill="url(#gnd)"/>')
     o += shadow(tree, k) + grass(rnd, 60, GROUND - 10, GROUND + 4)
@@ -129,6 +153,7 @@ def draw(tree):
     o += tags(tree, k, origin)
     o.append("</g></g>")
     o += falling(tree, k) + grass(rnd, 46, GROUND + 6, GROUND + 30)
+    o.append('<g mask="url(#edge)"><g class="orb"><circle class="wash" r="640" fill="url(#beam)"/></g></g>')     # light falling on the tree and grass
     o.append(f'<text class="ink" x="28" y="{H - 34}" font-size="17" font-weight="700">@{login}</text>'
              f'<text class="soft" x="28" y="{H - 15}" font-size="12">{note}</text></g></svg>')
     return own_ids("\n".join(o), tree["login"])
@@ -137,7 +162,8 @@ def draw(tree):
 def numbers(tree):
     """The counts behind the drawing, so a web page can show the same ones."""
     return {"login": tree["login"], "since": tree["since"], "languages": [
-        {key: b["lang"][key] for key in ("name", "commits", "color")} for b in tree["branches"] if b["lang"]["commits"]]}
+        {**{key: b["lang"][key] for key in ("name", "commits", "color")}, "resting": b["autumn"],
+         "leaf": leaf_colour(b["lang"]["color"], b["depth"], b["autumn"], 0, 0)} for b in tree["branches"] if b["lang"]["commits"]]}
 
 
 def own_ids(svg, login):
@@ -209,10 +235,9 @@ def tags(tree, k, origin):
 
 
 def shadow(tree, k):
-    """The same tree laid on the grass, away from the light, moving with the wind."""
+    """The same tree laid on the grass, moving with the wind. The "cast" style leans it away from the light."""
     def lay(x, y):
-        up = (GROUND - y) * k
-        return CENTRE + (x - CENTRE) * k * .8 + up * .62, GROUND + 4 + up * .13
+        return CENTRE + (x - CENTRE) * k * .8, GROUND + 4 + (GROUND - y) * k * FLAT
     wood, blobs = [], []
     wood.append(stem([lay(*p) for p in tree["trunk"]], tree["width"] * k, 4))
     for b in tree["branches"]:
@@ -224,7 +249,7 @@ def shadow(tree, k):
                 blobs.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{r * 1.35 * k:.0f}" ry="{r * .34 * k:.0f}"/>')
             else:
                 wood += [stem([lay(*p) for p in s], 2, .5) for s, _ in t["stems"][:1]]
-    return [f'<g class="sh"><g class="shade" style="animation-delay:-3s"><g filter="url(#soft)"><path d="{"".join(wood)}"/>{"".join(blobs)}</g></g></g>']
+    return [f'<g class="sh"><g filter="url(#soft)"><g class="shade" style="animation-delay:-3s"><g class="cast"><path d="{"".join(wood)}"/>{"".join(blobs)}</g></g></g></g>']
 
 
 def grass(rnd, n, y0, y1):

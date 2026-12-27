@@ -86,6 +86,11 @@ class Drawing(unittest.TestCase):
         self.assertIn('class="fall"', svg)
         self.assertEqual(re.findall(r"([^{}]*)\{[^{}]*animation(?:-name)?:fall\b", svg[:svg.index("</style>")]), [".shaken .fall"])
 
+    def test_has_a_sun_a_moon_and_a_shadow_that_can_turn(self):
+        svg = draw(build(load("veteran"), 2026))
+        for part in ('class="sun"', 'class="moon"', 'class="wash"', 'class="cast"', "svg.night{", "svg.low-sun{", "prefers-color-scheme:dark"):
+            self.assertIn(part, svg)
+
     def test_carries_the_numbers_it_was_drawn_from(self):
         data = load("veteran")
         meta = ET.fromstring(draw(build(data, 2026))).find("{http://www.w3.org/2000/svg}metadata")

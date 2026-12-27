@@ -24,7 +24,7 @@ Each branch is a programming language, and each branch grows leaves as you commi
 - **One line to install.** Paste an image link into your profile. No account or token needed.
 - **Always in sync.** New commits show up by themselves, on every profile that uses a tree.
 - **Your own shape.** Your username sets how the tree grows, and your commits fill it in.
-- **Light and dark.** The scene follows each visitor's colour theme, with a sun by day and a moon by night.
+- **Day and night.** The sun rises in light mode, and the moon lights the tree in dark mode. On websites the sky follows the visitor's clock instead.
 - **Interactive on websites.** The tree bends as people scroll, and drops leaves when they shake their phone.
 - **No dependencies.** It's written with Python's standard library only.
 
@@ -36,7 +36,7 @@ Add this line to your profile README and replace `YOUR-NAME` with your GitHub us
 ![My contribution tree](https://github-contribution-tree.vercel.app/YOUR-NAME)
 ```
 
-To preview your tree first, open the [tree page](https://github-contribution-tree.vercel.app), enter your username and copy the line it gives you. The page also shows your profile picture, public details and commits per language.
+To preview your tree first, open the [tree page](https://github-contribution-tree.vercel.app), enter your username, then choose **Add to my README** or copy the line yourself. The page also shows your profile picture, public details and commits per language.
 
 > [!TIP]
 > No profile README yet? [Create a public repository](https://github.com/new) with the same name as your username and tick **Add a README file**.
@@ -45,10 +45,12 @@ To preview your tree first, open the [tree page](https://github-contribution-tre
 
 | On the tree | What it means |
 |---|---|
-| **Branch** | A programming language. Every tree has 8 to 10. |
-| **Leaves** | Commits in that language. More commits, more leaves. |
-| **Darker leaves** | You've committed a lot in that language. |
-| **Brown leaves** | You haven't used that language for a year. |
+| **Branch** | A programming language, named on its tag. Every tree has 8 to 10. |
+| **Branch height** | When you started. Your first language is the lowest leafy branch, and your newest is at the top. |
+| **Leaf colour** | The language, based on the colour GitHub gives it. |
+| **Number of leaves** | Your commits. One commit grows 7 leaves and 100 grow 111, up to 200 on a branch. Very full trees show fewer. |
+| **Light to dark leaves** | More commits make darker leaves, up to about 500. |
+| **Brown leaves** | You haven't committed in that language for over a year. Leaves fade towards brown and more than half drop. |
 | **Bare branch** | You haven't used that language yet. |
 
 Everything comes from GitHub's public API, with no sign-in. Only public repositories count, and forks are left out. A repository's commits are shared between its languages in proportion to how much code each one has.
@@ -95,9 +97,12 @@ Copy [`web/github-tree.js`](web/github-tree.js) and your `tree.svg` into your si
 
 | Visitor does this | The tree does this |
 |---|---|
+| Visits by day or by night | The sun or moon moves across the sky, and the shadow turns and stretches with it |
 | Scrolls, or moves the cursor over it | Bends as if in the wind |
 | Shakes their phone or browser window | Swings and drops leaves |
 | Has reduced motion turned on | Stays still |
+
+The sky uses the visitor's own clock, with sunrise at 6:00 and sunset at 18:00. To fix the time, add an hour from 0 to 24: `<github-tree src="tree.svg" hour="21"></github-tree>`.
 
 Phones share motion data only with HTTPS pages, and iPhone visitors must tap the tree once to allow it. GitHub doesn't run scripts in README images, so there the tree sways gently but doesn't react.
 

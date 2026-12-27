@@ -1,14 +1,27 @@
-const OWNER = "sushantshetty09";   // the tree on show until a visitor asks for their own
+const FIRST = "torvalds";   // the tree on show until a visitor asks for another
 const PICTURES = "https://avatars.githubusercontent.com/";
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-let latest = 0;
+let latest = 0, chosen = null;     // chosen: the hour picked on the slider, or null to follow the clock
+
+/** Matches the page and the slider to the time in the tree's sky. */
+function showTime() {
+  const clock = new Date(), hour = chosen === null ? clock.getHours() + clock.getMinutes() / 60 : Number(chosen);
+  document.documentElement.dataset.time = skyAt(hour).time;
+  $("hour").value = hour;
+  const label = new Date(2000, 0, 1, Math.floor(hour), Math.round(hour % 1 * 60)).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  $("time").textContent = label;
+  $("hour").setAttribute("aria-valuetext", label);
+  $("now").hidden = chosen === null;
+}
 
 /** Swaps in a person's tree once it has loaded. Resolves with the numbers it was drawn from. */
 const grow = (name) => new Promise((resolve, reject) => {
   $("pic").querySelector(".next")?.remove();
   const tree = document.createElement("github-tree");
   tree.className = "next";
+  if (chosen !== null) tree.setAttribute("hour", chosen);
+  tree.addEventListener("sky", showTime);
   tree.addEventListener("error", () => { tree.remove(); reject(new Error("The tree didn’t load. Check your connection and try again.")); });
   tree.addEventListener("load", () => {
     const card = tree.svg.querySelector("clipPath rect");
@@ -72,31 +85,118 @@ const showLanguages = (data) => {
     : data ? "No public commits yet. Leaves will appear after the first one." : "";
 };
 
-const showLine = (name) => {
-  $("code").textContent = `[![My contribution tree](${location.origin}/${name})](${location.origin})`;
-  $("edit").href = `https://github.com/${name}/${name}/edit/main/README.md`;
-  $("say").textContent = "";
+/** Names every leafy branch on the tree being shown, with the leaf colour it really has there. */
+const showNames = (data) => {
+  const langs = [...(data?.languages ?? [])].sort((a, b) => b.commits - a.commits);
+  $("named").hidden = !langs.length;
+  $("whose").textContent = `Branches on @${data?.login}’s tree`;
+  $("names").replaceChildren(...langs.map(({ name, commits, color, leaf, resting }) => {
+    const item = document.createElement("li"), icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const shape = document.createElementNS(icon.namespaceURI, "use");
+    icon.setAttribute("viewBox", "-8 -20 16 25");
+    icon.setAttribute("aria-hidden", "true");
+    icon.setAttribute("fill", leaf ?? color);
+    shape.setAttribute("href", "#leaf");
+    icon.append(shape);
+    const count = `${commits.toLocaleString()} ${commits === 1 ? "commit" : "commits"}`;
+    item.append(icon, element("b", name), element("span", resting ? `${count}, none for a year` : count));
+    return item;
+  }));
 };
 
-grow(OWNER).catch(() => {});
+const lineFor = (name) => `[![My contribution tree](${location.origin}/${name})](${location.origin})`;
 
-$("f").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const name = $("u").value.trim(), turn = ++latest;
-  $("state").textContent = "Growing your tree…";
+const api = async (path) => {
+  const res = await fetch(`https://api.github.com/${path}`);
+  if (!res.ok && res.status !== 404) throw new Error("GitHub is busy");
+  return res.ok ? res.json() : null;
+};
+
+/** Finds the shortest way to get the line into a person's profile README. */
+const planFor = async (name) => {
+  const repo = `${name}/${name}`, fallback = { kind: "edit", href: `https://github.com/${repo}` };
+  try {
+    const readme = await api(`repos/${repo}/readme`);
+    if (readme) {
+      const isThere = atob(readme.content.replace(/\s/g, "")).toLowerCase().includes(`${location.origin}/${name}`.toLowerCase());
+      return { kind: isThere ? "done" : "edit", href: readme.html_url.replace("/blob/", isThere ? "/blob/" : "/edit/") };
+    }
+    const found = await api(`repos/${repo}`);
+    if (found) {
+      const file = new URLSearchParams({ filename: "README.md", value: `${lineFor(name)}\n` });
+      return { kind: "fill", href: `https://github.com/${repo}/new/${found.default_branch}?${file}` };
+    }
+    return { kind: "create", href: `https://github.com/new?${new URLSearchParams({ name, visibility: "public" })}` };
+  } catch {
+    return fallback;
+  }
+};
+
+const PLANS = {
+  edit: ["Add to my README", "We’ll copy the line and open your README on GitHub. Paste it where you like, then press Commit changes."],
+  fill: ["Add to my README", "We’ll open a new README on GitHub with the line already in it. Just press Commit changes."],
+  create: ["Create my profile README", "You don’t have a profile README yet. We’ll open GitHub with the right name filled in. Tick “Add README”, press Create, then come back here."],
+  done: ["See it in my README", "Your README already has this tree. It updates by itself."],
+};
+
+const showLine = (name, plan) => {
+  const [label, how] = PLANS[plan.kind];
+  $("code").textContent = lineFor(name);
+  $("add").textContent = label;
+  $("add").href = plan.href;
+  $("add").dataset.kind = plan.kind;
+  $("how").textContent = how;
+  $("added").textContent = $("say").textContent = "";
+};
+
+const setHour = (hour) => {
+  chosen = hour;
+  for (const tree of $("pic").children) hour === null ? tree.removeAttribute("hour") : tree.setAttribute("hour", hour);
+  showTime();
+};
+$("hour").addEventListener("input", () => setHour($("hour").value));
+$("now").addEventListener("click", () => setHour(null));
+
+showTime();
+const markExample = (name) => {
+  for (const button of document.querySelectorAll(".examples button")) button.setAttribute("aria-pressed", button.dataset.name === name);
+};
+markExample(FIRST);
+grow(FIRST).then((data) => { if (!latest) showNames(data); }).catch(() => {});
+
+/** Shows a tree and the person behind it. Only a visitor's own tree comes with the README line. */
+const show = async (name, isOwn) => {
+  const turn = ++latest;
+  $("state").textContent = isOwn ? "Growing your tree…" : "Growing the tree…";
   $("out").hidden = true;
   try {
-    const [data, person] = await Promise.all([grow(name), profile(name)]);
+    const [data, person, plan] = await Promise.all([grow(name), profile(name), isOwn ? planFor(name) : null]);
     if (turn !== latest) return;
     showPerson(name, person);
     showLanguages(data);
-    showLine(person?.login ?? name);
+    showNames(data);
+    if (plan) showLine(person?.login ?? name, plan);
+    markExample(isOwn ? null : name);
+    $("plant").hidden = !isOwn;
     $("out").hidden = false;
     $("state").textContent = "";
     $("pic").scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
   } catch (problem) {
     if (turn === latest) $("state").textContent = problem.message;
   }
+};
+$("f").addEventListener("submit", (e) => {
+  e.preventDefault();
+  show($("u").value.trim(), true);
+});
+for (const button of document.querySelectorAll(".examples button")) button.addEventListener("click", () => show(button.dataset.name, false));
+
+const selectLine = () => getSelection().selectAllChildren($("code"));
+
+$("add").addEventListener("click", () => {
+  if ($("add").dataset.kind !== "edit") return;
+  selectLine();                                  // copied at once, before GitHub opens and takes the focus
+  $("added").textContent = document.execCommand("copy") ? "Line copied. Paste it into your README on GitHub." : "Copy the line below, then paste it into your README on GitHub.";
 });
 
 $("copy").addEventListener("click", async () => {
@@ -104,7 +204,7 @@ $("copy").addEventListener("click", async () => {
     await navigator.clipboard.writeText($("code").textContent);
     $("say").textContent = "Copied. Now open your README and paste it.";
   } catch {
-    getSelection().selectAllChildren($("code"));
+    selectLine();
     $("say").textContent = "The line is selected. Copy it from the menu.";
   }
 });
