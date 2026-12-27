@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 from tree.fetch import collect
 from tree.model import MAX_BRANCHES, MAX_LEAVES, MIN_BRANCHES, build, depth, leaf_count
-from tree.render import draw, leaf_colour
+from tree.render import at_hour, draw, leaf_colour
 
 FIXTURES = pathlib.Path(__file__).parent / "fixtures"
 NOW = datetime(2026, 12, 26, tzinfo=timezone.utc)
@@ -85,6 +85,18 @@ class Drawing(unittest.TestCase):
         svg = draw(build(load("veteran"), 2026))
         self.assertIn('class="fall"', svg)
         self.assertEqual(re.findall(r"([^{}]*)\{[^{}]*animation(?:-name)?:fall\b", svg[:svg.index("</style>")]), [".shaken .fall"])
+
+    def test_only_a_picture_shakes_by_itself(self):
+        svg = draw(build(load("veteran"), 2026))
+        for rule in ("svg:not(.live) .fall{animation-name:shed", "svg:not(.live) :is(.t,.b,.w){animation-name:var(--k),jolt"):
+            self.assertIn(rule, svg)
+
+    def test_sky_follows_the_hour(self):
+        svg = draw(build(load("veteran"), 2026))
+        for hour, time in ((0, "night"), (5.9, "night"), (6, "low-sun"), (12, "day"), (17.9, "low-sun"), (18, "night"), (23.9, "night")):
+            with self.subTest(hour):
+                self.assertEqual(ET.fromstring(at_hour(svg, hour)).get("class"), time)
+        self.assertIn("--ly:90.0px", at_hour(svg, 12))
 
     def test_has_a_sun_a_moon_and_a_shadow_that_can_turn(self):
         svg = draw(build(load("veteran"), 2026))

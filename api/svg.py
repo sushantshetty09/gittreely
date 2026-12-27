@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from tree.fetch import collect  # noqa: E402
 from tree.model import build  # noqa: E402
-from tree.render import draw  # noqa: E402
+from tree.render import at_hour, draw  # noqa: E402
 
 USERNAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})")
 FRESH, RETRY = 15 * 60, 60    # seconds a good tree and an error message are kept
@@ -23,6 +23,15 @@ SAVED, MOST_SAVED = {}, 300     # recent trees: spares the GitHub token, and sta
 def username(path):
     url = urlsplit(path)
     return (parse_qs(url.query).get("username") or [url.path.rstrip("/").rsplit("/", 1)[-1]])[0]
+
+
+def local_hour(path, now):
+    """The hour where the profile's owner lives, from ?utc=5.5 in the address. None if it's missing or wrong."""
+    try:
+        offset = float(parse_qs(urlsplit(path).query)["utc"][0])
+    except (KeyError, ValueError):
+        return None
+    return (now / 3600 + offset) % 24 if -12 <= offset <= 14 else None
 
 
 def message(text):
@@ -69,7 +78,8 @@ def cache_rule(keep):
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         svg, keep = picture(username(self.path), os.environ.get("GITHUB_TOKEN", ""))
-        body = svg.encode()
+        hour = local_hour(self.path, time.time())
+        body = (svg if hour is None else at_hour(svg, hour)).encode()
         self.send_response(200)
         self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))

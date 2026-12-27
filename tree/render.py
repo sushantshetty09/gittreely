@@ -10,6 +10,8 @@ from .model import CENTRE, GROUND, at
 
 W, H = 900, 580
 GUST = 13   # seconds between big gusts
+SHAKE = 2 * GUST   # seconds between shakes in a README picture
+SUNRISE, SUNSET, LOW = 6, 18, 1.25   # hours, the same as in web/github-tree.js
 
 LEAVES = ("M0 0C-5.6-3.4-6.4-10.5 0-18.5C6.4-10.5 5.6-3.4 0 0Z",
           "M0 0C-4.6-2.6-7.2-8.4-.8-19.5C5-13.5 5.4-4.6 0 0Z",
@@ -26,7 +28,7 @@ LOW_SUN = ("--s0:#8fa3d4;--s1:#ffd2a1;--h1:#c9a08f;--h2:#a39a6d;--g0:#90a35c;--g
            "--sh:#33291f;--shade:.28;--star:0;--sun:1;--beam:#ffb35c;--halo:1;--wash:.55;--lit:sepia(.18) saturate(1.15)")
 NIGHT = ("--s0:#0b1424;--s1:#1d3146;--h1:#1a2f3d;--h2:#1b3532;--g0:#2c4a35;--g1:#1b3125;--ink:#eaf2ec;--soft:#a9bdb3;--gr:#35573c;"
          "--sh:#02060a;--shade:.5;--star:.8;--sun:0;--beam:#bcd2ff;--halo:.75;--wash:.42;--lit:brightness(.68) saturate(.8)")
-# A README picture can only follow the viewer's theme. On a web page github-tree.js sets the class from the clock.
+# Without a class the picture follows the viewer's theme. at_hour() sets it from a clock, and so does github-tree.js on a web page.
 THEMES = f"svg{{{DAY}}}@media(prefers-color-scheme:dark){{svg{{{NIGHT}}}}}svg.day{{{DAY}}}svg.low-sun{{{LOW_SUN}}}svg.night{{{NIGHT}}}"
 
 CSS = """
@@ -53,8 +55,12 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 @keyframes fall{0%%{transform:translate(0,0) rotate(0);opacity:0}4%%{opacity:1}18%%{transform:translate(calc(var(--s)*46px),calc(var(--d)*.2)) rotate(70deg)}36%%{transform:translate(calc(var(--s)*8px),calc(var(--d)*.46)) rotate(-35deg)}54%%{transform:translate(calc(var(--s)*62px),calc(var(--d)*.74)) rotate(80deg)}70%%,90%%{transform:translate(calc(var(--s)*34px),var(--d)) rotate(100deg);opacity:1}100%%{transform:translate(calc(var(--s)*34px),var(--d)) rotate(100deg);opacity:0}}
 .shade{animation:shade %ds cubic-bezier(.45,0,.55,1) infinite;translate:calc(var(--wind,0)*7px)}
 @keyframes shade{0%%,100%%{transform:translateX(-2px)}14%%{transform:translateX(4px)}24%%{transform:none}40%%{transform:translateX(13px)}50%%{transform:translateX(7px)}58%%{transform:translateX(11px)}76%%{transform:translateX(-4px)}88%%{transform:translateX(2px)}}
+svg:not(.live) :is(.t,.b,.w){animation-name:var(--k),jolt;animation-duration:%ds,%ds}.t{--j:.7deg}.b{--j:1.4deg}.w{--j:2.6deg}
+@keyframes jolt{0%%,28%%,37%%,100%%{rotate:0deg}28.9%%{rotate:calc(var(--j)*2.6)}29.9%%{rotate:calc(var(--j)*-2.6)}30.9%%{rotate:calc(var(--j)*2.3)}31.9%%{rotate:calc(var(--j)*-2)}33%%{rotate:calc(var(--j)*1.5)}34.2%%{rotate:calc(var(--j)*-1)}35.6%%{rotate:calc(var(--j)*.5)}}
+svg:not(.live) .fall{animation-name:shed;animation-iteration-count:infinite;animation-duration:%ds!important}
+@keyframes shed{0%%,18%%{transform:none;opacity:0}19%%{opacity:1}22.3%%{transform:translate(calc(var(--s)*46px),calc(var(--d)*.2)) rotate(70deg)}26.6%%{transform:translate(calc(var(--s)*8px),calc(var(--d)*.46)) rotate(-35deg)}31%%{transform:translate(calc(var(--s)*62px),calc(var(--d)*.74)) rotate(80deg)}34.8%%,39.6%%{transform:translate(calc(var(--s)*34px),var(--d)) rotate(100deg);opacity:1}42%%,100%%{transform:translate(calc(var(--s)*34px),var(--d)) rotate(100deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.fall{display:none}}
-""" % (THEMES, CENTRE, GROUND + 4, FLAT, GUST, GUST)
+""" % (THEMES, CENTRE, GROUND + 4, FLAT, GUST, GUST, GUST, SHAKE, SHAKE)
 
 
 SKY_LIGHT = ('<g class="orb"><g class="rise"><circle class="halo" r="125" fill="url(#beam)"/>'
@@ -157,6 +163,19 @@ def draw(tree):
     o.append(f'<text class="ink" x="28" y="{H - 34}" font-size="17" font-weight="700">@{login}</text>'
              f'<text class="soft" x="28" y="{H - 15}" font-size="12">{note}</text></g></svg>')
     return own_ids("\n".join(o), tree["login"])
+
+
+def at_hour(svg, hour):
+    """Put the sun or moon where it stands at an hour from 0 to 24. The same sums as skyAt in web/github-tree.js."""
+    is_day = SUNRISE <= hour < SUNSET
+    part = (hour - SUNRISE) / (SUNSET - SUNRISE) if is_day else (hour - SUNSET) % 24 / (24 - SUNSET + SUNRISE)
+    climb = math.sin(math.pi * part) ** .6
+    x = 70 + 260 * part if part < .5 else 830 - 260 * (1 - part)
+    y = 415 - 325 * climb
+    is_low = is_day and min(hour - SUNRISE, SUNSET - hour) < LOW
+    lean = max(-1.5, min(1.5, .7 * (450 - x) / (470 - y)))
+    return svg.replace("<svg ", f'<svg class="{"low-sun" if is_low else "day" if is_day else "night"}" '
+                       f'style="--lx:{x:.1f}px;--ly:{y:.1f}px;--lean:{lean:.3f};--high:{.45 + .55 * climb:.2f}" ', 1)
 
 
 def numbers(tree):
@@ -265,7 +284,7 @@ def grass(rnd, n, y0, y1):
 
 
 def falling(tree, k):
-    """Loose leaves stay hidden until web/github-tree.js feels a shake and adds the class "shaken"."""
+    """Loose leaves drop when the tree shakes: by itself in a picture, or when web/github-tree.js adds the class "shaken"."""
     rnd, out = tree["rnd"], []
     pool = [(b, l) for b in tree["branches"] for t in b["twigs"] for l in t["leaves"]]
     if not pool:

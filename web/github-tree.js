@@ -52,6 +52,7 @@ class GitHubTree extends HTMLElement {
     this.style.display = "block";
     this.svg.style.cssText = "width:100%;height:auto;display:block";
     this.stop = new AbortController();
+    this.svg.classList.add("live");            // turns off the shakes a README picture makes by itself
     this.setSky();
     const clock = setInterval(() => this.setSky(), 60000);
     this.stop.signal.addEventListener("abort", () => clearInterval(clock));

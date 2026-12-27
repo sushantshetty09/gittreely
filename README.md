@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="public/logo.svg" width="96" alt="">
+
 # GitHub Contribution Tree
 
 **Turn your public GitHub commits into an animated tree for your profile.**
@@ -9,7 +11,7 @@
 [![Issues](https://img.shields.io/github/issues/sushantshetty09/GitHub-Contribution-Tree?style=flat-square&labelColor=1d2b22&color=5f8f50)](https://github.com/sushantshetty09/GitHub-Contribution-Tree/issues)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-5f8f50?style=flat-square&labelColor=1d2b22)
 
-[**See your tree**](https://github-contribution-tree.vercel.app) · [Quick start](#quick-start) · [GitHub Action](#github-action) · [Website component](#website-component) · [Development](#development)
+[**See your tree**](https://github-contribution-tree.vercel.app) · [Quick start](#quick-start) · [GitHub Action](#github-action) · [Website component](#website-component) · [Architecture](#architecture)
 
 <img src="contribution-tree.gif" width="640" alt="An animated tree with one branch per programming language and leaves for the commits in each.">
 
@@ -24,7 +26,8 @@ Each branch is a programming language, and each branch grows leaves as you commi
 - **One line to install.** Paste an image link into your profile. No account or token needed.
 - **Always in sync.** New commits show up by themselves, on every profile that uses a tree.
 - **Your own shape.** Your username sets how the tree grows, and your commits fill it in.
-- **Day and night.** The sun rises in light mode, and the moon lights the tree in dark mode. On websites the sky follows the visitor's clock instead.
+- **Day and night.** The sun and moon follow your local time on your profile, and the visitor's clock on websites.
+- **Shakes by itself.** On your profile, the tree shakes and drops leaves every 26 seconds.
 - **Interactive on websites.** The tree bends as people scroll, and drops leaves when they shake their phone.
 - **No dependencies.** It's written with Python's standard library only.
 
@@ -33,8 +36,10 @@ Each branch is a programming language, and each branch grows leaves as you commi
 Add this line to your profile README and replace `YOUR-NAME` with your GitHub username:
 
 ```markdown
-![My contribution tree](https://github-contribution-tree.vercel.app/YOUR-NAME)
+![My contribution tree](https://github-contribution-tree.vercel.app/YOUR-NAME?utc=5.5)
 ```
+
+Set `utc` to your time zone's offset from UTC in hours, such as `5.5` for India or `-5` for New York in winter. The tree page fills it in for you. If you leave it out, the tree shows the sun in light mode and the moon in dark mode.
 
 To preview your tree first, open the [tree page](https://github-contribution-tree.vercel.app), enter your username, then choose **Add to my README** or copy the line yourself. The page also shows your profile picture, public details and commits per language.
 
@@ -104,11 +109,16 @@ Copy [`web/github-tree.js`](web/github-tree.js) and your `tree.svg` into your si
 
 The sky uses the visitor's own clock, with sunrise at 6:00 and sunset at 18:00. To fix the time, add an hour from 0 to 24: `<github-tree src="tree.svg" hour="21"></github-tree>`.
 
-Phones share motion data only with HTTPS pages, and iPhone visitors must tap the tree once to allow it. GitHub doesn't run scripts in README images, so there the tree sways gently but doesn't react.
+Phones share motion data only with HTTPS pages, and iPhone visitors must tap the tree once to allow it. GitHub doesn't run scripts in README images, so there the tree sways and shakes on a timer but doesn't react.
 
 ## Architecture
 
-<p align="center"><img src="architecture.svg" width="560" alt="When someone opens your profile, the tree website checks the username, counts public commits through the GitHub API, shapes the tree, draws it and sends it back."></p>
+<a href="architecture.svg"><img src="architecture.svg" width="100%" alt="Architecture diagram. Profile READMEs and the tree page ask Vercel for a tree. An edge cache answers for 15 minutes, then a Python function counts commits through the GitHub GraphQL API and draws the SVG. The tree page reads public profiles from the GitHub REST API. A GitHub Action can run the same steps in your own repository."></a>
+
+1. **Request.** A README or the tree page asks for `/YOUR-NAME`. If the tree was drawn in the last 15 minutes, the cache answers straight away.
+2. **Count.** Otherwise [`api/svg.py`](api/svg.py) checks the username, and [`fetch.py`](tree/fetch.py) counts public commits year by year through GitHub's GraphQL API.
+3. **Draw.** [`model.py`](tree/model.py) turns the counts into a trunk, branches and leaves, and [`render.py`](tree/render.py) draws them as one animated SVG.
+4. **Bring to life.** On web pages, [`github-tree.js`](web/github-tree.js) adds the visitor's time of day, wind and shaking. READMEs show the same SVG as an image, with the sky set by `utc`.
 
 ### Staying in sync
 
@@ -121,29 +131,6 @@ Every profile loads its tree from the same address, so all of them update withou
 - Usernames are checked before use, and error details are kept out of the picture.
 - Trees contain no scripts, and the tree page has a strict Content Security Policy.
 - Recent trees are reused, so repeated requests don't use up GitHub's API limit. If GitHub is down, the last good tree is shown when one is available.
-
-## Development
-
-You need Python 3.11 or newer. There is nothing to install.
-
-```bash
-# Draw a sample tree, no token needed
-python3 -m tree --data tests/fixtures/veteran.json -o tree.svg
-
-# Draw a real one
-GITHUB_TOKEN=your_token python3 -m tree your-name -o tree.svg
-
-# Run the tests
-python3 -m unittest
-```
-
-| Path | Purpose |
-|---|---|
-| [`tree/`](tree) | Reads contributions, shapes the tree and draws the SVG |
-| [`api/svg.py`](api/svg.py) | Serves `/USERNAME` as an image |
-| [`public/`](public) | The tree page |
-| [`web/`](web) | The `<github-tree>` website component |
-| [`tests/`](tests) | Unit tests and sample data |
 
 ## Contributing
 

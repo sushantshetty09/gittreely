@@ -5,7 +5,7 @@ import pathlib
 import unittest
 import xml.etree.ElementTree as ET
 
-from api.svg import FRESH, RETRY, SAVED, cache_rule, picture, username
+from api.svg import FRESH, RETRY, SAVED, cache_rule, local_hour, picture, username
 
 FIXTURES = pathlib.Path(__file__).parent / "fixtures"
 
@@ -21,6 +21,13 @@ class Web(unittest.TestCase):
     def test_username_comes_from_either_address(self):
         self.assertEqual(username("/api/svg?username=octo-cat"), "octo-cat")
         self.assertEqual(username("/octo-cat"), "octo-cat")
+
+    def test_reads_the_owners_time_zone(self):
+        noon = 12 * 3600
+        for query, hour in (("?utc=5.5", 17.5), ("?utc=-5", 7), ("?username=a&utc=14", 2), ("", None),
+                            ("?utc=99", None), ("?utc=nan", None), ("?utc=<b>", None)):
+            with self.subTest(query):
+                self.assertEqual(local_hour(f"/a{query}", noon), hour)
 
     def test_draws_the_tree(self):
         svg, keep = picture("veteran", "", lambda login, token: load("veteran"))

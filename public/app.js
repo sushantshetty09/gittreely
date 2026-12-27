@@ -2,17 +2,12 @@ const FIRST = "torvalds";   // the tree on show until a visitor asks for another
 const PICTURES = "https://avatars.githubusercontent.com/";
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
-let latest = 0, chosen = null;     // chosen: the hour picked on the slider, or null to follow the clock
+let latest = 0;
 
-/** Matches the page and the slider to the time in the tree's sky. */
+/** Matches the page to the visitor's clock, like the tree's sky. */
 function showTime() {
-  const clock = new Date(), hour = chosen === null ? clock.getHours() + clock.getMinutes() / 60 : Number(chosen);
-  document.documentElement.dataset.time = skyAt(hour).time;
-  $("hour").value = hour;
-  const label = new Date(2000, 0, 1, Math.floor(hour), Math.round(hour % 1 * 60)).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  $("time").textContent = label;
-  $("hour").setAttribute("aria-valuetext", label);
-  $("now").hidden = chosen === null;
+  const clock = new Date();
+  document.documentElement.dataset.time = skyAt(clock.getHours() + clock.getMinutes() / 60).time;
 }
 
 /** Swaps in a person's tree once it has loaded. Resolves with the numbers it was drawn from. */
@@ -20,7 +15,6 @@ const grow = (name) => new Promise((resolve, reject) => {
   $("pic").querySelector(".next")?.remove();
   const tree = document.createElement("github-tree");
   tree.className = "next";
-  if (chosen !== null) tree.setAttribute("hour", chosen);
   tree.addEventListener("sky", showTime);
   tree.addEventListener("error", () => { tree.remove(); reject(new Error("The tree didn’t load. Check your connection and try again.")); });
   tree.addEventListener("load", () => {
@@ -71,6 +65,17 @@ const showPerson = (name, person) => {
   $("busy").hidden = Boolean(person);
 };
 
+/** Names the language with the most commits, and its share of them all. */
+const showFavourite = (data) => {
+  const langs = data?.languages ?? [], total = langs.reduce((sum, l) => sum + l.commits, 0);
+  $("top").hidden = !langs.length;
+  if (!langs.length) return;
+  const best = langs.reduce((a, b) => (b.commits > a.commits ? b : a));
+  $("top").style.borderColor = best.color;
+  $("best").textContent = best.name;
+  $("share").textContent = `${Math.round(100 * best.commits / total)}% of commits`;
+};
+
 const showLanguages = (data) => {
   const langs = [...(data?.languages ?? [])].sort((a, b) => b.commits - a.commits);
   const most = langs[0]?.commits ?? 1;
@@ -104,7 +109,8 @@ const showNames = (data) => {
   }));
 };
 
-const lineFor = (name) => `[![My contribution tree](${location.origin}/${name})](${location.origin})`;
+/** The line carries its owner's time zone, because a picture on GitHub can't read a clock. */
+const lineFor = (name) => `[![My contribution tree](${location.origin}/${name}?utc=${-new Date().getTimezoneOffset() / 60})](${location.origin})`;
 
 const api = async (path) => {
   const res = await fetch(`https://api.github.com/${path}`);
@@ -118,8 +124,9 @@ const planFor = async (name) => {
   try {
     const readme = await api(`repos/${repo}/readme`);
     if (readme) {
-      const isThere = atob(readme.content.replace(/\s/g, "")).toLowerCase().includes(`${location.origin}/${name}`.toLowerCase());
-      return { kind: isThere ? "done" : "edit", href: readme.html_url.replace("/blob/", isThere ? "/blob/" : "/edit/") };
+      const text = atob(readme.content.replace(/\s/g, "")).toLowerCase(), address = `${location.origin}/${name}`.toLowerCase();
+      const kind = text.includes(`${address}?utc=`) ? "done" : text.includes(address) ? "update" : "edit";
+      return { kind, href: kind === "done" ? readme.html_url : readme.html_url.replace("/blob/", "/edit/") };
     }
     const found = await api(`repos/${repo}`);
     if (found) {
@@ -134,6 +141,7 @@ const planFor = async (name) => {
 
 const PLANS = {
   edit: ["Add to my README", "We’ll copy the line and open your README on GitHub. Paste it where you like, then press Commit changes."],
+  update: ["Update my README", "Your README has an older tree line without the time of day. We’ll copy the new line and open your README on GitHub. Replace the old line with it, then press Commit changes."],
   fill: ["Add to my README", "We’ll open a new README on GitHub with the line already in it. Just press Commit changes."],
   create: ["Create my profile README", "You don’t have a profile README yet. We’ll open GitHub with the right name filled in. Tick “Add README”, press Create, then come back here."],
   done: ["See it in my README", "Your README already has this tree. It updates by itself."],
@@ -149,20 +157,24 @@ const showLine = (name, plan) => {
   $("added").textContent = $("say").textContent = "";
 };
 
-const setHour = (hour) => {
-  chosen = hour;
-  for (const tree of $("pic").children) hour === null ? tree.removeAttribute("hour") : tree.setAttribute("hour", hour);
-  showTime();
-};
-$("hour").addEventListener("input", () => setHour($("hour").value));
-$("now").addEventListener("click", () => setHour(null));
-
 showTime();
 const markExample = (name) => {
   for (const button of document.querySelectorAll(".examples button")) button.setAttribute("aria-pressed", button.dataset.name === name);
 };
 markExample(FIRST);
-grow(FIRST).then((data) => { if (!latest) showNames(data); }).catch(() => {});
+Promise.all([grow(FIRST), profile(FIRST)]).then(([data, person]) => {
+  if (latest) return;
+  describe(FIRST, person, data);
+  $("plant").hidden = true;
+  $("out").hidden = false;
+}).catch(() => {});
+
+const describe = (name, person, data) => {
+  showPerson(name, person);
+  showFavourite(data);
+  showLanguages(data);
+  showNames(data);
+};
 
 /** Shows a tree and the person behind it. Only a visitor's own tree comes with the README line. */
 const show = async (name, isOwn) => {
@@ -172,9 +184,7 @@ const show = async (name, isOwn) => {
   try {
     const [data, person, plan] = await Promise.all([grow(name), profile(name), isOwn ? planFor(name) : null]);
     if (turn !== latest) return;
-    showPerson(name, person);
-    showLanguages(data);
-    showNames(data);
+    describe(name, person, data);
     if (plan) showLine(person?.login ?? name, plan);
     markExample(isOwn ? null : name);
     $("plant").hidden = !isOwn;
@@ -194,7 +204,7 @@ for (const button of document.querySelectorAll(".examples button")) button.addEv
 const selectLine = () => getSelection().selectAllChildren($("code"));
 
 $("add").addEventListener("click", () => {
-  if ($("add").dataset.kind !== "edit") return;
+  if (!["edit", "update"].includes($("add").dataset.kind)) return;
   selectLine();                                  // copied at once, before GitHub opens and takes the focus
   $("added").textContent = document.execCommand("copy") ? "Line copied. Paste it into your README on GitHub." : "Copy the line below, then paste it into your README on GitHub.";
 });
