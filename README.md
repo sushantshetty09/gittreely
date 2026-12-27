@@ -2,46 +2,66 @@
 
 # GitHub Contribution Tree
 
-**Your commits, grown into a living tree.**<br>
-One branch for every language. More commits, more leaves.
+**Turn your public GitHub commits into an animated tree for your profile.**
 
-<a href="https://github.com/sushantshetty09/GitHub-Contribution-Tree/stargazers"><img src="https://img.shields.io/github/stars/sushantshetty09/GitHub-Contribution-Tree?style=for-the-badge&label=Stars&labelColor=1d2b22&color=5f8f50" alt="Star count"></a>
-<a href="https://github.com/sushantshetty09/GitHub-Contribution-Tree/forks"><img src="https://img.shields.io/github/forks/sushantshetty09/GitHub-Contribution-Tree?style=for-the-badge&label=Forks&labelColor=1d2b22&color=5f8f50" alt="Fork count"></a>
-<a href="https://github.com/sushantshetty09/GitHub-Contribution-Tree/issues"><img src="https://img.shields.io/github/issues/sushantshetty09/GitHub-Contribution-Tree?style=for-the-badge&label=Issues&labelColor=1d2b22&color=5f8f50" alt="Open issues"></a>
+[![Stars](https://img.shields.io/github/stars/sushantshetty09/GitHub-Contribution-Tree?style=flat-square&labelColor=1d2b22&color=5f8f50)](https://github.com/sushantshetty09/GitHub-Contribution-Tree/stargazers)
+[![Forks](https://img.shields.io/github/forks/sushantshetty09/GitHub-Contribution-Tree?style=flat-square&labelColor=1d2b22&color=5f8f50)](https://github.com/sushantshetty09/GitHub-Contribution-Tree/forks)
+[![Issues](https://img.shields.io/github/issues/sushantshetty09/GitHub-Contribution-Tree?style=flat-square&labelColor=1d2b22&color=5f8f50)](https://github.com/sushantshetty09/GitHub-Contribution-Tree/issues)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-5f8f50?style=flat-square&labelColor=1d2b22)
 
-[**Add it to your profile**](#add-it-to-your-profile) · [How to read it](#how-to-read-it) · [Architecture](#architecture) · [Contributing](#contributing)
+[**See your tree**](https://github-contribution-tree.vercel.app) · [Quick start](#quick-start) · [GitHub Action](#github-action) · [Website component](#website-component) · [Development](#development)
 
-<img src="contribution-tree.gif" width="600" alt="A tree with one branch per programming language. Each branch grows leaves as its commits are counted.">
+<img src="contribution-tree.gif" width="640" alt="An animated tree with one branch per programming language and leaves for the commits in each.">
 
-*Sample data. Your tree is drawn from your own public commits.*
+<sub>Drawn from sample data. Yours is drawn from your own public commits.</sub>
 
 </div>
 
-## Add it to your profile
+## Overview
 
-**1.** Copy this line and change `YOUR-NAME` to your GitHub username:
+Each branch is a programming language, and each branch grows leaves as you commit in it. The result is a single animated SVG that works in any GitHub README.
+
+- **One line to install.** Paste an image link into your profile. No account or token needed.
+- **Always in sync.** New commits show up by themselves, on every profile that uses a tree.
+- **Your own shape.** Your username sets how the tree grows, and your commits fill it in.
+- **Light and dark.** The scene follows each visitor's colour theme, with a sun by day and a moon by night.
+- **Interactive on websites.** The tree bends as people scroll, and drops leaves when they shake their phone.
+- **No dependencies.** It's written with Python's standard library only.
+
+## Quick start
+
+Add this line to your profile README and replace `YOUR-NAME` with your GitHub username:
 
 ```markdown
 ![My contribution tree](https://github-contribution-tree.vercel.app/YOUR-NAME)
 ```
 
-**2.** Paste it into your profile README. That's it.
+To preview your tree first, open the [tree page](https://github-contribution-tree.vercel.app), enter your username and copy the line it gives you. The page also shows your profile picture, public details and commits per language.
 
-Want to see your tree first? [**Open the tree page**](https://github-contribution-tree.vercel.app), type your username and tap **Copy**.
+> [!TIP]
+> No profile README yet? [Create a public repository](https://github.com/new) with the same name as your username and tick **Add a README file**.
 
-> No profile README yet? [Create a public repo](https://github.com/new) with the same name as your username and tick **Add a README file**.
+## Reading the tree
 
-<details>
-<summary>Prefer to run it in your own repo?</summary>
-<br>
+| On the tree | What it means |
+|---|---|
+| **Branch** | A programming language. Every tree has 8 to 10. |
+| **Leaves** | Commits in that language. More commits, more leaves. |
+| **Darker leaves** | You've committed a lot in that language. |
+| **Brown leaves** | You haven't used that language for a year. |
+| **Bare branch** | You haven't used that language yet. |
 
-Add this file to your profile repo as `.github/workflows/tree.yml`. It redraws the tree every day.
+Everything comes from GitHub's public API, with no sign-in. Only public repositories count, and forks are left out. A repository's commits are shared between its languages in proportion to how much code each one has.
+
+## GitHub Action
+
+To draw the tree in your own repository instead of using the hosted version, add this file to your profile repository as `.github/workflows/tree.yml`. It redraws the tree every 6 hours.
 
 ```yaml
 name: Contribution tree
 on:
   push: { paths: [.github/workflows/tree.yml] }
-  schedule: [{ cron: "23 3 * * *" }]
+  schedule: [{ cron: "23 */6 * * *" }]
   workflow_dispatch:
 permissions:
   contents: write
@@ -52,56 +72,80 @@ jobs:
       - uses: sushantshetty09/GitHub-Contribution-Tree@main
 ```
 
-When the **Actions** tab shows a green tick, add this to your README:
+After the first successful run, add the image to your README:
 
 ```html
 <img src="https://raw.githubusercontent.com/YOUR-NAME/YOUR-NAME/contribution-tree/tree.svg" width="100%" alt="My contribution tree">
 ```
 
-</details>
+| Input | Default | Description |
+|---|---|---|
+| `username` | Repository owner | Whose tree to draw |
+| `token` | `github.token` | Token used to read contributions and save the drawing |
+| `branch` | `contribution-tree` | Branch the drawing is saved to. **It is overwritten on every run.** |
 
-## How to read it
+## Website component
 
-| On the tree | What it means |
-|---|---|
-| **A branch** | A programming language. Every tree has 8 to 10. |
-| **Leaves** | Your commits in that language. More commits, more leaves. |
-| **Darker leaves** | You've committed a lot in that language. |
-| **Brown leaves** | You haven't used it for a year. |
-| **A bare branch** | You haven't used that language yet. |
-
-Only public repos count, and forks are left out. A repo's commits are shared between its languages by how much code each one has.
-
-## Architecture
-
-<p align="center"><img src="architecture.svg" width="600" alt="Architecture: when someone opens your profile, the tree website checks the username, counts public commits through the GitHub API, shapes the tree, draws it and sends it back."></p>
-
-It's built with Python's standard library only. A finished tree is kept for 6 hours, so profiles load quickly.
-
-## Use it on a website
-
-On a web page the tree also bends when people scroll or move the cursor over it. Copy [`web/github-tree.js`](web/github-tree.js) and your `tree.svg` into your site, then add:
+Copy [`web/github-tree.js`](web/github-tree.js) and your `tree.svg` into your site, then add:
 
 ```html
 <script src="github-tree.js"></script>
 <github-tree src="tree.svg"></github-tree>
 ```
 
-## Run it locally
+| Visitor does this | The tree does this |
+|---|---|
+| Scrolls, or moves the cursor over it | Bends as if in the wind |
+| Shakes their phone or browser window | Swings and drops leaves |
+| Has reduced motion turned on | Stays still |
 
-You need Python 3.11 or newer.
+Phones share motion data only with HTTPS pages, and iPhone visitors must tap the tree once to allow it. GitHub doesn't run scripts in README images, so there the tree sways gently but doesn't react.
+
+## Architecture
+
+<p align="center"><img src="architecture.svg" width="560" alt="When someone opens your profile, the tree website checks the username, counts public commits through the GitHub API, shapes the tree, draws it and sends it back."></p>
+
+### Staying in sync
+
+Every profile loads its tree from the same address, so all of them update without anyone editing a README. A tree is kept for 15 minutes, then redrawn from GitHub the next time someone views it. To keep profiles fast, a viewer may see the previous tree while the new one is drawn. GitHub can also take a while to count new commits, and only counts them on a repository's default branch or `gh-pages`.
+
+### Security and privacy
+
+- Visitors never sign in, and the site only reads public data.
+- The server's GitHub token stays on the server and is never sent to visitors.
+- Usernames are checked before use, and error details are kept out of the picture.
+- Trees contain no scripts, and the tree page has a strict Content Security Policy.
+- Recent trees are reused, so repeated requests don't use up GitHub's API limit. If GitHub is down, the last good tree is shown when one is available.
+
+## Development
+
+You need Python 3.11 or newer. There is nothing to install.
 
 ```bash
+# Draw a sample tree, no token needed
+python3 -m tree --data tests/fixtures/veteran.json -o tree.svg
+
+# Draw a real one
 GITHUB_TOKEN=your_token python3 -m tree your-name -o tree.svg
+
+# Run the tests
 python3 -m unittest
 ```
 
+| Path | Purpose |
+|---|---|
+| [`tree/`](tree) | Reads contributions, shapes the tree and draws the SVG |
+| [`api/svg.py`](api/svg.py) | Serves `/USERNAME` as an image |
+| [`public/`](public) | The tree page |
+| [`web/`](web) | The `<github-tree>` website component |
+| [`tests/`](tests) | Unit tests and sample data |
+
 ## Contributing
 
-Ideas, bug reports and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). If you like your tree, a star helps other people find it.
+Bug reports, ideas and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## License
 
-All Rights Reserved — © 2026 Sushant Shetty. See [LICENSE](LICENSE) for full terms.
+All Rights Reserved. © 2026 Sushant Shetty.
 
-You may run this GitHub Action for your own profile and open pull requests to help improve this repository, but copying, modifying, redistributing, or republishing the codebase as your own project is not permitted without written permission.
+You may run this GitHub Action for your own profile and open pull requests to improve this repository. Copying, modifying, redistributing or republishing the code as your own project needs written permission. See [LICENSE](LICENSE) for the full terms.

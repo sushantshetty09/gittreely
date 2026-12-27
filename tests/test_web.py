@@ -5,7 +5,7 @@ import pathlib
 import unittest
 import xml.etree.ElementTree as ET
 
-from api.svg import picture, username
+from api.svg import FRESH, RETRY, SAVED, cache_rule, picture, username
 
 FIXTURES = pathlib.Path(__file__).parent / "fixtures"
 
@@ -15,6 +15,9 @@ def load(name):
 
 
 class Web(unittest.TestCase):
+    def setUp(self):
+        SAVED.clear()
+
     def test_username_comes_from_either_address(self):
         self.assertEqual(username("/api/svg?username=octo-cat"), "octo-cat")
         self.assertEqual(username("/octo-cat"), "octo-cat")
@@ -22,7 +25,32 @@ class Web(unittest.TestCase):
     def test_draws_the_tree(self):
         svg, keep = picture("veteran", "", lambda login, token: load("veteran"))
         self.assertIn("@veteran", svg)
-        self.assertGreater(keep, 3600)
+        self.assertEqual(keep, FRESH)
+
+    def test_new_commits_show_after_the_fresh_time_and_not_before(self):
+        asked = []
+
+        def ask(login, token):
+            asked.append(login)
+            return {**load("veteran"), "since": 2014 + len(asked)}
+        first, _ = picture("veteran", "", ask, now=1000)
+        again, _ = picture("Veteran", "", ask, now=1000 + FRESH - 1)
+        later, _ = picture("veteran", "", ask, now=1000 + FRESH)
+        self.assertEqual(first, again)
+        self.assertIn("since 2016", later)
+        self.assertEqual(len(asked), 2)
+
+    def test_last_good_tree_stays_when_github_is_down(self):
+        def down(login, token):
+            raise OSError("secret detail")
+        good, _ = picture("veteran", "", lambda login, token: load("veteran"), now=1000)
+        with contextlib.redirect_stderr(io.StringIO()):
+            svg, keep = picture("veteran", "", down, now=1000 + FRESH)
+        self.assertEqual((svg, keep), (good, RETRY))
+
+    def test_only_good_trees_may_be_shown_late(self):
+        self.assertIn("stale-while-revalidate", cache_rule(FRESH))
+        self.assertNotIn("stale-while-revalidate", cache_rule(RETRY))
 
     def test_problems_become_a_readable_picture(self):
         def fail(error):

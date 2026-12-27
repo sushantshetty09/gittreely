@@ -25,7 +25,7 @@ def graphql(query, variables, token):
         data=json.dumps({"query": query, "variables": variables}).encode(),
         headers={"Authorization": f"bearer {token}", "Content-Type": "application/json",
                  "User-Agent": "github-contribution-tree"})
-    with urllib.request.urlopen(req, timeout=30) as res:
+    with urllib.request.urlopen(req, timeout=10) as res:
         body = json.load(res)
     if body.get("errors"):
         raise SystemExit("GitHub API error: " + "; ".join(e.get("message", "?") for e in body["errors"]))

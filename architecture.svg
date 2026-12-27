@@ -37,7 +37,7 @@
 <path d="M360 682V726" fill="none" stroke="#6d4e37" stroke-width="3" marker-end="url(#a)"/>
 <rect x="110" y="728" width="500" height="90" rx="12" fill="#fff" stroke="#cfc9b8" stroke-width="1.5"/>
 <text x="134" y="766.0" font-size="26" font-weight="700" fill="#1d2b22">Your tree appears</text>
-<text x="134" y="797.0" font-size="21" fill="#4d5a51">kept for 6 hours, then redrawn</text>
+<text x="134" y="797.0" font-size="21" fill="#4d5a51">redrawn about every 15 minutes</text>
 <rect x="40" y="862" width="640" height="106" rx="12" fill="#f3e3c6"/>
 <text x="64" y="906" font-size="22" font-weight="700" fill="#3b2a1b">Where the numbers come from</text>
 <text x="64" y="940" font-size="21" fill="#5a4630">fetch.py asks the GitHub API, public repos only</text>

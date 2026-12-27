@@ -81,6 +81,17 @@ class Drawing(unittest.TestCase):
         ids = [set(re.findall(r'id="([^"]+)"', draw(build(load(n), 2026)))) for n in ("veteran", "empty")]
         self.assertFalse(ids[0] & ids[1])
 
+    def test_leaves_fall_only_after_a_shake(self):
+        svg = draw(build(load("veteran"), 2026))
+        self.assertIn('class="fall"', svg)
+        self.assertEqual(re.findall(r"([^{}]*)\{[^{}]*animation(?:-name)?:fall\b", svg[:svg.index("</style>")]), [".shaken .fall"])
+
+    def test_carries_the_numbers_it_was_drawn_from(self):
+        data = load("veteran")
+        meta = ET.fromstring(draw(build(data, 2026))).find("{http://www.w3.org/2000/svg}metadata")
+        got = {l["name"]: l["commits"] for l in json.loads(meta.text)["languages"]}
+        self.assertEqual(got, {l["name"]: l["commits"] for l in data["languages"]})
+
     def test_names_are_escaped(self):
         data = load("one-language")
         data["languages"][0]["name"] = "<b>&"

@@ -1,6 +1,7 @@
 """Draw the tree as one self-contained, animated SVG. CSS only: README images cannot run scripts."""
 import colorsys
 import hashlib
+import json
 import math
 import re
 from html import escape
@@ -25,15 +26,16 @@ text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .g0{stop-color:#2c4a35}.g1{stop-color:#1b3125}.ink{fill:#eaf2ec}.soft{fill:#a9bdb3}.sun{fill:#e9edf5}.star{opacity:.8}
 .sh{fill:#040a08;opacity:.3}.gr{stroke:#35573c}.lit{opacity:.88}}
 .t,.b,.w{animation:var(--k) %ds cubic-bezier(.45,0,.55,1) infinite}
-.t{--k:trunk;rotate:calc(var(--wind,0)*1.1deg)}.b{--k:branch;rotate:calc(var(--wind,0)*2.1deg)}.w{--k:twig;rotate:calc(var(--wind,0)*4.6deg)}
+.t{--k:trunk;rotate:calc(var(--wind,0)*1.1deg)}.b{--k:branch;rotate:calc(var(--wind-b,0)*2.1deg)}.w{--k:twig;rotate:calc(var(--wind-w,0)*4.6deg)}
+.grow:nth-child(even)>.b{rotate:calc(var(--wind-b,0)*2.7deg)}.w:nth-child(even){rotate:calc(var(--wind-w,0)*3.4deg)}
 @keyframes trunk{0%%,100%%{transform:rotate(-.15deg)}14%%{transform:rotate(.35deg)}24%%{transform:rotate(.05deg)}40%%{transform:rotate(1.15deg)}50%%{transform:rotate(.7deg)}58%%{transform:rotate(1deg)}76%%{transform:rotate(-.3deg)}88%%{transform:rotate(.15deg)}}
 @keyframes branch{0%%,100%%{transform:rotate(-.6deg)}14%%{transform:rotate(1.1deg)}24%%{transform:rotate(0)}40%%{transform:rotate(3deg)}50%%{transform:rotate(1.5deg)}58%%{transform:rotate(2.5deg)}76%%{transform:rotate(-1.1deg)}88%%{transform:rotate(.6deg)}}
 @keyframes twig{0%%,100%%{transform:rotate(-1.6deg)}8%%{transform:rotate(1.8deg)}16%%{transform:rotate(-.8deg)}27%%{transform:rotate(2deg)}40%%{transform:rotate(7deg)}46%%{transform:rotate(3.6deg)}53%%{transform:rotate(6.4deg)}61%%{transform:rotate(2.4deg)}76%%{transform:rotate(-2.8deg)}88%%{transform:rotate(1.2deg)}}
 .f{animation:flutter 2.6s ease-in-out infinite}
 @keyframes flutter{0%%,100%%{transform:rotate(-7deg)}30%%{transform:rotate(8deg) scaleX(.72)}55%%{transform:rotate(-2deg) scaleX(1)}78%%{transform:rotate(11deg) scaleX(.5)}}
 .grow{animation:grow 1.5s cubic-bezier(.2,.75,.25,1) both}@keyframes grow{from{transform:scale(0)}}
-.fall{animation:fall linear infinite;opacity:0}
-@keyframes fall{0%%{transform:translate(0,0) rotate(0);opacity:0}4%%{opacity:1}25%%{transform:translate(46px,calc(var(--d)*.22)) rotate(110deg)}50%%{transform:translate(58px,calc(var(--d)*.5)) rotate(60deg)}75%%{transform:translate(120px,calc(var(--d)*.78)) rotate(220deg)}92%%{transform:translate(142px,var(--d)) rotate(265deg);opacity:1}100%%{transform:translate(142px,var(--d)) rotate(265deg);opacity:0}}
+.fall{opacity:0;animation-timing-function:linear}.shaken .fall{animation-name:fall}
+@keyframes fall{0%%{transform:translate(0,0) rotate(0);opacity:0}4%%{opacity:1}18%%{transform:translate(calc(var(--s)*46px),calc(var(--d)*.2)) rotate(70deg)}36%%{transform:translate(calc(var(--s)*8px),calc(var(--d)*.46)) rotate(-35deg)}54%%{transform:translate(calc(var(--s)*62px),calc(var(--d)*.74)) rotate(80deg)}70%%,90%%{transform:translate(calc(var(--s)*34px),var(--d)) rotate(100deg);opacity:1}100%%{transform:translate(calc(var(--s)*34px),var(--d)) rotate(100deg);opacity:0}}
 .shade{animation:shade %ds cubic-bezier(.45,0,.55,1) infinite;translate:calc(var(--wind,0)*7px)}
 @keyframes shade{0%%,100%%{transform:translateX(-2px)}14%%{transform:translateX(4px)}24%%{transform:none}40%%{transform:translateX(13px)}50%%{transform:translateX(7px)}58%%{transform:translateX(11px)}76%%{transform:translateX(-4px)}88%%{transform:translateX(2px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.fall{display:none}}
@@ -97,7 +99,7 @@ def draw(tree):
             f'{used} language{"s" if used > 1 else ""} · growing since {tree["since"]}')
     lag = lambda x: f"{(x - CENTRE) / 260 - 3:.2f}s"      # a gust reaches the left side first
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" '
-         f'aria-label="{login}\'s contribution tree. {note}.">', f"<style>{CSS}</style><defs>",
+         f'aria-label="{login}\'s contribution tree. {note}.">', f"<metadata>{escape(json.dumps(numbers(tree)))}</metadata><style>{CSS}</style><defs>",
          '<linearGradient id="sky" x2="0" y2="1"><stop class="s0"/><stop class="s1" offset="1"/></linearGradient>',
          '<linearGradient id="gnd" x2="0" y2="1"><stop class="g0"/><stop class="g1" offset="1"/></linearGradient>',
          '<linearGradient id="bark"><stop stop-color="#8d6a4c"/><stop offset=".45" stop-color="#6d4e37"/><stop offset="1" stop-color="#452f21"/></linearGradient>',
@@ -130,6 +132,12 @@ def draw(tree):
     o.append(f'<text class="ink" x="28" y="{H - 34}" font-size="17" font-weight="700">@{login}</text>'
              f'<text class="soft" x="28" y="{H - 15}" font-size="12">{note}</text></g></svg>')
     return own_ids("\n".join(o), tree["login"])
+
+
+def numbers(tree):
+    """The counts behind the drawing, so a web page can show the same ones."""
+    return {"login": tree["login"], "since": tree["since"], "languages": [
+        {key: b["lang"][key] for key in ("name", "commits", "color")} for b in tree["branches"] if b["lang"]["commits"]]}
 
 
 def own_ids(svg, login):
@@ -232,15 +240,16 @@ def grass(rnd, n, y0, y1):
 
 
 def falling(tree, k):
+    """Loose leaves stay hidden until web/github-tree.js feels a shake and adds the class "shaken"."""
     rnd, out = tree["rnd"], []
     pool = [(b, l) for b in tree["branches"] for t in b["twigs"] for l in t["leaves"]]
     if not pool:
         return out
     ageing = [p for p in pool if p[0]["autumn"]]          # autumn branches shed more
-    for i in range(min(9, 2 + len(pool) // 25)):
+    for i in range(min(26, 4 + len(pool) // 12)):
         b, l = rnd.choice(ageing if ageing and i % 3 else pool)
         x, y = CENTRE + (l["x"] - CENTRE) * k, GROUND + (l["y"] - GROUND) * k
         fill = leaf_colour(b["lang"]["color"], b["depth"], b["autumn"], 0, 0)
-        out.append(f'<g transform="translate({x:.0f} {y:.0f})" fill="{fill}"><g class="fall" style="--d:{GROUND + rnd.uniform(4, 40) - y:.0f}px;'
-                   f'animation-duration:{rnd.uniform(9, 16):.1f}s;animation-delay:{2 + i * 1.7:.1f}s"><use href="#l{l["shape"]}"/></g></g>')
+        out.append(f'<g transform="translate({x:.0f} {y:.0f})" fill="{fill}"><g class="fall" style="--d:{GROUND + rnd.uniform(4, 40) - y:.0f}px;--s:{rnd.choice((-1, 1)) * rnd.uniform(.5, 1.5):.2f};'
+                   f'animation-duration:{rnd.uniform(5, 9):.1f}s;animation-delay:{i * .09:.2f}s"><use href="#l{l["shape"]}"/></g></g>')
     return out
