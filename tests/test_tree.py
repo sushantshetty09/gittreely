@@ -91,12 +91,20 @@ class Drawing(unittest.TestCase):
         for rule in ("svg:not(.live) :nth-child(even)>.fall{animation-name:shed", "svg:not(.live) :is(.t,.b,.w){animation-name:var(--k),jolt"):
             self.assertIn(rule, svg)
 
-    def test_sun_and_moon_move_in_a_picture_from_the_hour_given(self):
+    def test_sun_and_moon_move_in_a_picture_in_real_time(self):
         svg = draw(build(load("veteran"), 2026))
         for part in ("sky-orb", "sky-sun", "sky-moon", "sky-cast", "sky-s0"):
             self.assertIn(f"@keyframes {part}{{", svg)
             self.assertIn(f"{{animation:{part} ", svg)
-        self.assertIn("--start:-30.00s", at_hour(svg, 12))
+        self.assertIn("--start:-43200.00s", at_hour(svg, 12))
+        self.assertIn("animation:sky-orb 43200s ", svg)       # 12 hours from rising to setting
+
+    def test_sun_and_moon_stay_clear_of_the_leaves(self):
+        svg = draw(build(load("veteran"), 2026))
+        orb = re.search(r"@keyframes sky-orb\{(.*?)\}\}", svg)[1]
+        places = [int(x) for x in re.findall(r"translate\((\d+)px", orb)]
+        self.assertTrue(places)
+        self.assertFalse([x for x in places if 200 < x < 700])
 
     def test_sky_follows_the_hour(self):
         svg = draw(build(load("veteran"), 2026))

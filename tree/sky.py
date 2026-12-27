@@ -1,9 +1,9 @@
-"""The moving sky of a README picture: a whole day passes every minute, starting from the hour it is drawn for.
+"""The moving sky of a README picture: the sun and moon cross it in real time, starting from the hour it is drawn for.
 
 On a web page github-tree.js adds the class "live", which turns this off and follows the real clock instead."""
 import math
 
-DAY_LENGTH = 60              # seconds for the sun and the moon to cross the sky once each
+DAY_LENGTH = 24 * 60 * 60   # seconds in a real day; the sun and the moon each cross the sky once in it
 SUNRISE, SUNSET = 6, 18      # hours
 DAY_START, NIGHT_START = 10, 21   # where the day begins in light and dark mode when the owner's hour isn't known
 
@@ -24,10 +24,10 @@ def frames(name, steps):
     return f"@keyframes {name}{{{''.join(f'{at:g}%{{{rule}}}' for at, rule in steps)}}}"
 
 
-def crossing(part, flat):
-    """Sun or moon at a part, 0 to 1, of its way over the sky. It rises and sets hidden behind the hills."""
+def crossing(part, flat, is_setting):
+    """Sun or moon at a part, 0 to 1, of its way over the sky. It rises left of the tree and sets right of it, so leaves never hide it for hours."""
     climb = math.sin(math.pi * part) ** .6
-    x, y = 70 + 760 * part, 490 - 400 * climb
+    x, y = 830 - 260 * (1 - part) if is_setting else 70 + 260 * part, 490 - 400 * climb
     lean = max(-1.5, min(1.5, .7 * (450 - x) / max(20, 470 - y)))
     return f"transform:translate({x:.0f}px,{y:.0f}px)", f"transform:matrix(1,0,{lean / flat:.2f},1,0,0)"
 
@@ -45,9 +45,10 @@ def moving_sky(palettes, flat):
     rules += [(".lit", "sky-lit", DAY_LENGTH), (".sun", "sky-sun", DAY_LENGTH), (".moon", "sky-moon", DAY_LENGTH)]
 
     # Sun and moon share one path, 12 hours each. The jump from setting to rising is halfway, at 6 and 18 o'clock.
-    steps = [(50 * i / 12, .5 + i / 24) for i in range(13)] + [(50.01 + 49.99 * i / 12, i / 24) for i in range(13)]
-    css.append(frames("sky-orb", [(at, crossing(part, flat)[0]) for at, part in steps]))
-    css.append(frames("sky-cast", [(at, crossing(part, flat)[1]) for at, part in steps]))
+    # At 12 and 0 o'clock they slip behind the tree to the other side within seconds.
+    steps = [(50 * i / 12, .5 + i / 24, True) for i in range(13)] + [(50.01 + 49.98 * i / 12, i / 24, False) for i in range(13)] + [(100, .5, True)]
+    css.append(frames("sky-orb", [(at, crossing(part, flat, is_setting)[0]) for at, part, is_setting in steps]))
+    css.append(frames("sky-cast", [(at, crossing(part, flat, is_setting)[1]) for at, part, is_setting in steps]))
     for name, most in (("halo", .9), ("wash", .4), ("shade", .3)):
         css.append(frames(f"sky-{name}", [(0, f"opacity:{most}"), (35, f"opacity:{most}"), (50, "opacity:0"), (65, f"opacity:{most}"), (100, f"opacity:{most}")]))
     rules += [(f".{part}", f"sky-{part}", DAY_LENGTH / 2) for part in ("orb", "cast", "halo", "wash")]

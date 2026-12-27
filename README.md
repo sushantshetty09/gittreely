@@ -26,7 +26,7 @@ Each branch is a programming language, and each branch grows leaves as you commi
 - **One line to install.** Paste an image link into your profile. No account or token needed.
 - **Always in sync.** New commits show up by themselves, on every profile that uses a tree.
 - **Your own shape.** Your username sets how the tree grows, and your commits fill it in.
-- **Day and night.** On your profile, the sun and moon cross the sky once a minute, starting from your local time. On websites the sky follows the visitor's clock.
+- **Day and night.** On your profile, the sun and moon rise, move and set with your real local time: the sun from 6:00 to 18:00, the moon through the night. On websites the sky follows the visitor's clock.
 - **Shakes by itself.** On your profile, leaves keep falling, and the tree shakes more loose every 26 seconds.
 - **Interactive on websites.** The tree bends as people scroll, and drops leaves when they shake their phone.
 - **No dependencies.** It's written with Python's standard library only.
