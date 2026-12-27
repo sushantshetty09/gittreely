@@ -12,6 +12,7 @@ inputs:
       Pictures to draw, one per line. Options go after a question mark:
         theme: auto, day or night. auto follows the viewer's light or dark mode
         hour: the time in the sky, from 0 up to 24
+        utc: your time zone, such as 5.5 or -8. The sky shows your time when the picture was drawn
     default: |
       tree.svg?theme=day
       tree-dark.svg?theme=night

@@ -58,31 +58,24 @@ All inputs are optional:
     # pictures to draw, one per line, with options as a query string
     #  - theme: auto, day or night. auto follows the viewer's light or dark mode
     #  - hour:  the time in the sky, from 0 up to 24
+    #  - utc:   your time zone, such as 5.5 or -8, for a sky that follows your time.
+    #           Use it with an hourly schedule, such as "7 * * * *"
     outputs: |
       tree.svg?theme=day
       tree-dark.svg?theme=night
       sunset.svg?hour=17.5
+      now.svg?utc=5.5
 
     # branch the pictures are saved to. It is overwritten on every run!
     # leave it empty to only draw them, then use the "folder" output of this step
     branch: gittreely-output
 ```
 
-### Image link
-
-Nothing to set up, but it depends on a hosted server. In return, the sky follows your local time:
-
-```markdown
-![My Gittreely tree](https://github-contribution-tree.vercel.app/YOUR-NAME?utc=5.5)
-```
-
-`utc` is your time zone's offset from UTC in hours. The [demo](https://sushantshetty09.github.io/gittreely/) fills it in for you.
-
 ### Interactive demo
 
 [sushantshetty09.github.io/gittreely](https://sushantshetty09.github.io/gittreely/)
 
-Type a username to see their tree, or open `sushantshetty09.github.io/gittreely/YOUR-NAME`.
+Type a username to see their tree, or open `sushantshetty09.github.io/gittreely/YOUR-NAME`. The site also fills in the two files above for you.
 
 ### Command line
 
@@ -113,7 +106,7 @@ Only public repositories count, and forks are left out. A repository's commits a
 | [demo](packages/demo) | The website |
 | [github-tree](packages/github-tree) | A web component that makes the tree react to scrolling and shaking |
 
-[`action.yml`](action.yml) must stay in the top folder for GitHub, and [`api/`](api) and [`vercel.json`](vercel.json) for the image link server.
+[`action.yml`](action.yml) must stay in the top folder for GitHub.
 
 ## Contributing
 

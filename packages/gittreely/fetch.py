@@ -45,7 +45,7 @@ def collect(login, token, now=None, query=graphql):
         return query(YEAR, {"login": login, "from": f"{year}-01-01T00:00:00Z", "to": end}, token)
 
     years = range(since, now.year + 1)
-    with ThreadPoolExecutor(6) as pool:            # several years at once, so older accounts load quickly
+    with ThreadPoolExecutor(16) as pool:            # several years at once, so older accounts load quickly
         answers = list(pool.map(ask, years))
     for year, data in zip(years, answers):
         for item in data["user"]["contributionsCollection"]["commitContributionsByRepository"]:

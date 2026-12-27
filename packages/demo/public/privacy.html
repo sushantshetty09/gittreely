@@ -6,9 +6,7 @@
 <title>Privacy | Gittreely</title>
 <meta name="description" content="What Gittreely does with your username.">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<link rel="preload" href="/font/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/pages.css">
 </head>
 <body>
@@ -18,12 +16,13 @@
 <p>There is no account and no sign-in. This site sets no cookies and has no ads or visitor tracking.</p>
 <h2>What happens to a username</h2>
 <p>When you type a username, our server asks GitHub for that person’s public data and draws the tree. Your browser also asks GitHub directly for their public profile and README. Private repositories are left out of the tree.</p>
-<p>Finished trees are kept for a short time so they load quickly. There is no database of visitors or usernames.</p>
+<p>Finished trees are kept on our server for a short time so they load quickly. There is no database of visitors or usernames.</p>
+<p>Your browser also keeps the last trees and public profiles you opened, so they open faster next time. They stay on your device. Clearing this site’s data in your browser removes them.</p>
 <h2>Other companies involved</h2>
-<p>Vercel and GitHub Pages host the site, GitHub supplies the data and profile pictures, and Google supplies the font. Each receives your IP address when your browser contacts it, as any website does. Vercel may also log the addresses requested, which include the username.</p>
-<p>When your tree is in a README, GitHub fetches the picture for the people who view it.</p>
+<p>GitHub hosts this site and supplies the data and profile pictures. Vercel runs the server that draws the preview trees. Each receives your IP address when your browser contacts it, as any website does. Vercel may also log the addresses requested, which include the username.</p>
+<p>The tree in your README is drawn by GitHub Actions in your own repository and saved there. Our server isn’t involved.</p>
 <h2>Your time of day</h2>
-<p>The sky on this site uses your device’s clock, which stays in your browser. The README line includes your time zone as a number, such as <code>utc=5.5</code>, so anyone who reads your README can see it. You can delete that part and the tree will still work.</p>
+<p>The sky on this site uses your device’s clock, which stays in your browser. The file that draws your README tree includes your time zone as a number, such as <code>utc=5.5</code>, so anyone who opens your repository can see it. You can delete that part and the tree will still work.</p>
 <h2>Questions</h2>
 <p><a href="https://github.com/sushantshetty09/gittreely/issues" target="_blank" rel="noopener">Open an issue on GitHub</a>. Issues are public, so leave out anything private.</p>
 <p>Last updated 27 December 2026.</p>

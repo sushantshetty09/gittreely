@@ -1,10 +1,10 @@
 const FIRST = "torvalds";   // the tree on show until a visitor asks for another
-/* GitHub Pages can't draw trees, so the copy of this page there asks the server on Vercel. */
-const SERVER = location.hostname.endsWith(".github.io") ? "https://github-contribution-tree.vercel.app" : location.origin;
-const BASE = new URL(".", document.currentScript.src).pathname;   // "/", or "/gittreely/" on GitHub Pages
-const PATIENCE = 4000;   // ms to wait for GitHub before showing the page without its answer
+/* GitHub Pages can't draw trees, so this server draws the ones that weren't drawn ahead of time. */
+const SERVER = "https://github-contribution-tree.vercel.app";
+const BASE = new URL(".", document.currentScript.src).pathname;   // "/gittreely/" on GitHub Pages
+const TREE_PATIENCE = 30000;   // ms to wait for a tree that is drawn for the first time
+const SLOW = 2500;         // ms before the page explains the wait
 const PICTURES = "https://avatars.githubusercontent.com/";
-const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const DAY_HOUR = 10, NIGHT_HOUR = 21.5;   // what the sky switch sets
 let latest = 0, chosenHour = null;        // null follows the visitor's clock
@@ -17,35 +17,48 @@ function showTime() {
   $("sky").setAttribute("aria-checked", time === "night");
 }
 
-/** Swaps in a person's tree once it has loaded. Resolves with the numbers it was drawn from. */
-const grow = (name) => new Promise((resolve, reject) => {
-  $("pic").querySelector(".next")?.remove();
+const examples = [...document.querySelectorAll(".examples button")];
+const isExample = (name) => examples.some((button) => button.dataset.name === name);
+
+/** A file drawn when the site was built. Null if there is none. */
+const ready = async (file) => {
+  try {
+    const res = await fetch(`${BASE}trees/${file}`);
+    return res.ok ? await res.text() : null;
+  } catch {
+    return null;
+  }
+};
+
+const treeOf = async (name) => {
+  const drawn = isExample(name) ? await ready(`${name}.svg`) : null;
+  if (drawn) return drawn;
+  try {
+    return await remembered(`${SERVER}/api/svg?username=${encodeURIComponent(name)}`, TREE_PATIENCE, (text) => text.includes("<metadata>"));
+  } catch {
+    throw new Error("The tree didn’t load. Check your connection and try again.");
+  }
+};
+
+/** Puts a drawing on the page and returns the numbers it was drawn from. */
+const grow = (text) => {
+  const svg = new DOMParser().parseFromString(text, "image/svg+xml").documentElement;
+  const numbers = svg.querySelector("metadata");
+  if (!numbers) throw new Error(svg.textContent.trim());   // the server draws problems as a picture of words
+  svg.querySelector("clipPath rect").setAttribute("rx", 0);   // square corners blend into the page
   const tree = document.createElement("github-tree");
-  tree.className = "next";
   if (chosenHour !== null) tree.setAttribute("hour", chosenHour);
   tree.addEventListener("sky", showTime);
-  tree.addEventListener("error", () => { tree.remove(); reject(new Error("The tree didn’t load. Check your connection and try again.")); });
-  tree.addEventListener("load", () => {
-    const card = tree.svg.querySelector("clipPath rect");
-    if (!card) {                                     // the server draws problems as a picture of words
-      const words = tree.svg.textContent.trim();
-      tree.remove();
-      return reject(new Error(words));
-    }
-    card.setAttribute("rx", 0);                      // square corners blend into the page
-    for (const old of [...$("pic").children]) if (old !== tree) old.remove();
-    tree.className = "";
-    resolve(JSON.parse(tree.svg.querySelector("metadata")?.textContent || "null"));
-  });
-  tree.setAttribute("src", `${SERVER}/api/svg?username=${encodeURIComponent(name)}`);   // /name opens this page in a browser
-  $("pic").append(tree);
-});
+  tree.append(document.importNode(svg, true));
+  $("pic").replaceChildren(tree);
+  return JSON.parse(numbers.textContent);
+};
 
 /** Public profile, straight from GitHub to the visitor's browser. Null if GitHub is busy. */
 const profile = async (name) => {
   try {
-    const res = await fetch(`https://api.github.com/users/${encodeURIComponent(name)}`, { signal: AbortSignal.timeout(PATIENCE) });
-    return res.ok ? await res.json() : null;
+    return JSON.parse((isExample(name) && await ready(`${name}.json`))
+      || await remembered(`https://api.github.com/users/${encodeURIComponent(name.toLowerCase())}`, PATIENCE));
   } catch {
     return null;
   }
@@ -56,7 +69,7 @@ const element = (tag, text) => Object.assign(document.createElement(tag), { text
 const showPerson = (name, person) => {
   const login = person?.login ?? name;
   $("face").hidden = !person?.avatar_url?.startsWith(PICTURES);
-  if (!$("face").hidden) $("face").src = person.avatar_url;
+  if (!$("face").hidden) $("face").src = `${person.avatar_url}&s=224`;
   $("name").textContent = person?.name || login;
   $("login").textContent = `@${login} on GitHub`;
   $("login").href = `https://github.com/${login}`;
@@ -70,7 +83,6 @@ const showPerson = (name, person) => {
     fact.append(element("dt", label), element("dd", value));
     return fact;
   }));
-  $("busy").hidden = Boolean(person);
 };
 
 /** Names the language with the most commits, and its share of them all. */
@@ -117,54 +129,6 @@ const showNames = (data) => {
   }));
 };
 
-/** The line carries its owner's time zone, because a picture on GitHub can't read a clock. */
-const lineFor = (name) => `### My Gittreely tree\n\n[![My Gittreely tree](${SERVER}/${name}?utc=${-new Date().getTimezoneOffset() / 60})](${location.origin}${BASE.slice(0, -1)})`;
-
-const api = async (path) => {
-  const res = await fetch(`https://api.github.com/${path}`, { signal: AbortSignal.timeout(PATIENCE) });
-  if (!res.ok && res.status !== 404) throw new Error("GitHub is busy");
-  return res.ok ? res.json() : null;
-};
-
-/** Finds the shortest way to get the line into a person's profile README. */
-const planFor = async (name) => {
-  const repo = `${name}/${name}`, fallback = { kind: "edit", href: `https://github.com/${repo}` };
-  try {
-    const readme = await api(`repos/${repo}/readme`);
-    if (readme) {
-      const text = atob(readme.content.replace(/\s/g, "")).toLowerCase(), address = `${SERVER}/${name}`.toLowerCase();
-      const kind = text.includes(`${address}?utc=`) ? "done" : text.includes(address) ? "update" : "edit";
-      return { kind, href: kind === "done" ? readme.html_url : readme.html_url.replace("/blob/", "/edit/") };
-    }
-    const found = await api(`repos/${repo}`);
-    if (found) {
-      const file = new URLSearchParams({ filename: "README.md", value: `${lineFor(name)}\n` });
-      return { kind: "fill", href: `https://github.com/${repo}/new/${found.default_branch}?${file}` };
-    }
-    return { kind: "create", href: `https://github.com/new?${new URLSearchParams({ name, visibility: "public" })}` };
-  } catch {
-    return fallback;
-  }
-};
-
-const PLANS = {
-  edit: ["Add to my README", "We’ll copy the line and open your README on GitHub. Paste it where you like, then press Commit changes."],
-  update: ["Update my README", "Your README has an older tree line without the time of day. We’ll copy the new line and open your README on GitHub. Replace the old line with it, then press Commit changes."],
-  fill: ["Add to my README", "We’ll open a new README on GitHub with the line already in it. Just press Commit changes."],
-  create: ["Create my profile README", "You don’t have a profile README yet. We’ll open GitHub with the right name filled in. Tick “Add README”, press Create, then come back here."],
-  done: ["See it in my README", "Your README already has this tree. It updates by itself."],
-};
-
-const showLine = (name, plan) => {
-  const [label, how] = PLANS[plan.kind];
-  $("code").textContent = lineFor(name);
-  $("add").textContent = label;
-  $("add").href = plan.href;
-  $("add").dataset.kind = plan.kind;
-  $("how").textContent = how;
-  $("added").textContent = $("say").textContent = "";
-};
-
 showTime();
 $("sky").addEventListener("click", () => {
   chosenHour = $("sky").getAttribute("aria-checked") === "true" ? DAY_HOUR : NIGHT_HOUR;
@@ -173,88 +137,74 @@ $("sky").addEventListener("click", () => {
 });
 
 /** The project's real star count. The link just says "Star" if GitHub is busy. */
-api("repos/sushantshetty09/gittreely").then((repo) => {
-  if (!repo) return;
-  const stars = repo.stargazers_count;
+remembered("https://api.github.com/repos/sushantshetty09/gittreely", PATIENCE).then((text) => {
+  const stars = JSON.parse(text).stargazers_count;
   $("count").textContent = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(stars);
   $("stars").setAttribute("aria-label", `Star this project on GitHub. Stars so far: ${stars}`);
 }).catch(() => {});
 
 const markExample = (name) => {
-  for (const button of document.querySelectorAll(".examples button")) button.setAttribute("aria-pressed", button.dataset.name === name);
+  for (const button of examples) button.setAttribute("aria-pressed", button.dataset.name === name);
 };
 /** The person in the address, as in /octocat. Null on the front page. */
 const nameInAddress = () => location.pathname.slice(BASE.length).match(/^[A-Za-z0-9-]+$/)?.[0] ?? null;
 
-if (!nameInAddress()) markExample(FIRST);
-if (!nameInAddress()) Promise.all([grow(FIRST), profile(FIRST)]).then(([data, person]) => {
-  if (latest) return;
-  describe(FIRST, person, data);
-  $("plant").hidden = true;
-  $("out").hidden = false;
-}).catch(() => {});
-
-const describe = (name, person, data) => {
-  showPerson(name, person);
-  showFavourite(data);
-  showLanguages(data);
-  showNames(data);
-};
-
-/** Shows a tree and the person behind it. Only a visitor's own tree comes with the README line. */
-const show = async (name, isOwn) => {
-  const turn = ++latest;
+/** Shows a tree, then fills in the person behind it. Only a visitor's own tree comes with the README steps. */
+const show = async (name, isOwn, isFirst = false) => {
+  const turn = ++latest, isStale = () => turn !== latest;
   $("u").value = isOwn ? name : "";       // the box never keeps a name that isn't on show
-  $("state").textContent = isOwn ? "Growing your tree…" : "Growing the tree…";
+  $("state").textContent = isFirst ? "" : isOwn ? "Growing your tree…" : "Growing the tree…";
   $("out").hidden = true;
+  const slow = setTimeout(() => {
+    if (!isStale() && !isFirst) $("state").textContent = "Reading every year of commits. The first time can take about 10 seconds…";
+  }, SLOW);
+  const asked = profile(name), planned = isOwn ? planFor(name) : null;
   try {
-    const [data, person, plan] = await Promise.all([grow(name), profile(name), isOwn ? planFor(name) : null]);
-    if (turn !== latest) return;
-    describe(name, person, data);
-    if (plan) showLine(person?.login ?? name, plan);
+    const text = await treeOf(name);
+    if (isStale()) return;
+    const data = grow(text);
+    showPerson(name, null);
+    showFavourite(data);
+    showLanguages(data);
+    showNames(data);
     markExample(isOwn ? null : name);
-    $("plant").hidden = !isOwn;
+    $("busy").hidden = true;
+    $("plant").hidden = true;
     $("out").hidden = false;
     $("state").textContent = "";
-    $("pic").scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+    if (!isFirst) $("pic").scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
   } catch (problem) {
-    if (turn === latest) $("state").textContent = problem.message;
+    if (!isStale() && !isFirst) $("state").textContent = problem.message;
+    return;
+  } finally {
+    clearTimeout(slow);
   }
+  const person = await asked;
+  if (isStale()) return;
+  showPerson(name, person);
+  $("busy").hidden = Boolean(person);
+  if (!isOwn) return;
+  const plan = await planned;
+  if (isStale()) return;
+  showPlan(person?.login ?? name, plan);
+  $("plant").hidden = false;
 };
-$("f").addEventListener("submit", (e) => {
-  e.preventDefault();
-  open($("u").value.trim(), true);
-});
-const examples = [...document.querySelectorAll(".examples button")];
-for (const button of examples) button.addEventListener("click", () => open(button.dataset.name, false));
 
 /** Shows a tree and puts its name in the address, so the page can be shared and reloaded. */
-function open(name, isOwn) {
+const visit = (name, isOwn) => {
   if (nameInAddress() !== name) history.pushState(null, "", BASE + name);
   show(name, isOwn);
-}
+};
 
 const showAddress = () => {
-  const name = nameInAddress(), isOwn = Boolean(name) && !examples.some((button) => button.dataset.name === name);
-  show(name ?? FIRST, isOwn);
+  const name = nameInAddress();
+  show(name ?? FIRST, Boolean(name) && !isExample(name), !name);
 };
+
+$("f").addEventListener("submit", (e) => {
+  e.preventDefault();
+  visit($("u").value.trim(), true);
+});
+for (const button of examples) button.addEventListener("click", () => visit(button.dataset.name, false));
 addEventListener("popstate", showAddress);
-if (nameInAddress()) showAddress();
-
-const selectLine = () => getSelection().selectAllChildren($("code"));
-
-$("add").addEventListener("click", () => {
-  if (!["edit", "update"].includes($("add").dataset.kind)) return;
-  selectLine();                                  // copied at once, before GitHub opens and takes the focus
-  $("added").textContent = document.execCommand("copy") ? "Line copied. Paste it into your README on GitHub." : "Copy the line below, then paste it into your README on GitHub.";
-});
-
-$("copy").addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText($("code").textContent);
-    $("say").textContent = "Copied. Now open your README and paste it.";
-  } catch {
-    selectLine();
-    $("say").textContent = "The line is selected. Copy it from the menu.";
-  }
-});
+showAddress();
