@@ -1,4 +1,8 @@
 const FIRST = "torvalds";   // the tree on show until a visitor asks for another
+/* GitHub Pages can't draw trees, so the copy of this page there asks the server on Vercel. */
+const SERVER = location.hostname.endsWith(".github.io") ? "https://github-contribution-tree.vercel.app" : location.origin;
+const BASE = new URL(".", document.currentScript.src).pathname;   // "/", or "/gittreely/" on GitHub Pages
+const PATIENCE = 4000;   // ms to wait for GitHub before showing the page without its answer
 const PICTURES = "https://avatars.githubusercontent.com/";
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -33,14 +37,14 @@ const grow = (name) => new Promise((resolve, reject) => {
     tree.className = "";
     resolve(JSON.parse(tree.svg.querySelector("metadata")?.textContent || "null"));
   });
-  tree.setAttribute("src", `/api/svg?username=${encodeURIComponent(name)}`);   // /name opens this page in a browser
+  tree.setAttribute("src", `${SERVER}/api/svg?username=${encodeURIComponent(name)}`);   // /name opens this page in a browser
   $("pic").append(tree);
 });
 
 /** Public profile, straight from GitHub to the visitor's browser. Null if GitHub is busy. */
 const profile = async (name) => {
   try {
-    const res = await fetch(`https://api.github.com/users/${encodeURIComponent(name)}`);
+    const res = await fetch(`https://api.github.com/users/${encodeURIComponent(name)}`, { signal: AbortSignal.timeout(PATIENCE) });
     return res.ok ? await res.json() : null;
   } catch {
     return null;
@@ -114,10 +118,10 @@ const showNames = (data) => {
 };
 
 /** The line carries its owner's time zone, because a picture on GitHub can't read a clock. */
-const lineFor = (name) => `### My contribution tree\n\n[![My contribution tree](${location.origin}/${name}?utc=${-new Date().getTimezoneOffset() / 60})](${location.origin})`;
+const lineFor = (name) => `### My Gittreely tree\n\n[![My Gittreely tree](${SERVER}/${name}?utc=${-new Date().getTimezoneOffset() / 60})](${location.origin}${BASE.slice(0, -1)})`;
 
 const api = async (path) => {
-  const res = await fetch(`https://api.github.com/${path}`);
+  const res = await fetch(`https://api.github.com/${path}`, { signal: AbortSignal.timeout(PATIENCE) });
   if (!res.ok && res.status !== 404) throw new Error("GitHub is busy");
   return res.ok ? res.json() : null;
 };
@@ -128,7 +132,7 @@ const planFor = async (name) => {
   try {
     const readme = await api(`repos/${repo}/readme`);
     if (readme) {
-      const text = atob(readme.content.replace(/\s/g, "")).toLowerCase(), address = `${location.origin}/${name}`.toLowerCase();
+      const text = atob(readme.content.replace(/\s/g, "")).toLowerCase(), address = `${SERVER}/${name}`.toLowerCase();
       const kind = text.includes(`${address}?utc=`) ? "done" : text.includes(address) ? "update" : "edit";
       return { kind, href: kind === "done" ? readme.html_url : readme.html_url.replace("/blob/", "/edit/") };
     }
@@ -169,7 +173,7 @@ $("sky").addEventListener("click", () => {
 });
 
 /** The project's real star count. The link just says "Star" if GitHub is busy. */
-api("repos/sushantshetty09/GitHub-Contribution-Tree").then((repo) => {
+api("repos/sushantshetty09/gittreely").then((repo) => {
   if (!repo) return;
   const stars = repo.stargazers_count;
   $("count").textContent = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(stars);
@@ -180,7 +184,7 @@ const markExample = (name) => {
   for (const button of document.querySelectorAll(".examples button")) button.setAttribute("aria-pressed", button.dataset.name === name);
 };
 /** The person in the address, as in /octocat. Null on the front page. */
-const nameInAddress = () => location.pathname.match(/^\/([A-Za-z0-9-]+)$/)?.[1] ?? null;
+const nameInAddress = () => location.pathname.slice(BASE.length).match(/^[A-Za-z0-9-]+$/)?.[0] ?? null;
 
 if (!nameInAddress()) markExample(FIRST);
 if (!nameInAddress()) Promise.all([grow(FIRST), profile(FIRST)]).then(([data, person]) => {
@@ -225,7 +229,7 @@ for (const button of examples) button.addEventListener("click", () => open(butto
 
 /** Shows a tree and puts its name in the address, so the page can be shared and reloaded. */
 function open(name, isOwn) {
-  if (nameInAddress() !== name) history.pushState(null, "", `/${name}`);
+  if (nameInAddress() !== name) history.pushState(null, "", BASE + name);
   show(name, isOwn);
 }
 

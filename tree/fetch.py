@@ -24,7 +24,7 @@ def graphql(query, variables, token):
         API,
         data=json.dumps({"query": query, "variables": variables}).encode(),
         headers={"Authorization": f"bearer {token}", "Content-Type": "application/json",
-                 "User-Agent": "github-contribution-tree"})
+                 "User-Agent": "gittreely"})
     with urllib.request.urlopen(req, timeout=10) as res:
         body = json.load(res)
     if body.get("errors"):

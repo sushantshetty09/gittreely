@@ -1,4 +1,4 @@
-name: GitHub Contribution Tree
+name: Gittreely
 description: Grow a living, animated tree from your commits. One branch per language, leaves for your commits.
 branding: { icon: git-branch, color: green }
 inputs:

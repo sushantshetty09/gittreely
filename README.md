@@ -2,13 +2,13 @@
 
 <img src="public/logo.svg" width="96" alt="">
 
-# GitHub Contribution Tree
+# Gittreely
 
 **Turn your public GitHub commits into an animated tree for your profile.**
 
-[![Stars](https://img.shields.io/github/stars/sushantshetty09/GitHub-Contribution-Tree?style=flat-square&labelColor=1d2b22&color=5f8f50)](https://github.com/sushantshetty09/GitHub-Contribution-Tree/stargazers)
-[![Forks](https://img.shields.io/github/forks/sushantshetty09/GitHub-Contribution-Tree?style=flat-square&labelColor=1d2b22&color=5f8f50)](https://github.com/sushantshetty09/GitHub-Contribution-Tree/forks)
-[![Issues](https://img.shields.io/github/issues/sushantshetty09/GitHub-Contribution-Tree?style=flat-square&labelColor=1d2b22&color=5f8f50)](https://github.com/sushantshetty09/GitHub-Contribution-Tree/issues)
+[![Stars](https://img.shields.io/github/stars/sushantshetty09/gittreely?style=flat-square&labelColor=1d2b22&color=5f8f50)](https://github.com/sushantshetty09/gittreely/stargazers)
+[![Forks](https://img.shields.io/github/forks/sushantshetty09/gittreely?style=flat-square&labelColor=1d2b22&color=5f8f50)](https://github.com/sushantshetty09/gittreely/forks)
+[![Issues](https://img.shields.io/github/issues/sushantshetty09/gittreely?style=flat-square&labelColor=1d2b22&color=5f8f50)](https://github.com/sushantshetty09/gittreely/issues)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-5f8f50?style=flat-square&labelColor=1d2b22)
 
 [**See your tree**](https://github-contribution-tree.vercel.app) · [Quick start](#quick-start) · [GitHub Action](#github-action) · [Website component](#website-component) · [Architecture](#architecture)
@@ -36,9 +36,9 @@ Each branch is a programming language, and each branch grows leaves as you commi
 Add these lines to your profile README and replace `YOUR-NAME` with your GitHub username:
 
 ```markdown
-### My contribution tree
+### My Gittreely tree
 
-![My contribution tree](https://github-contribution-tree.vercel.app/YOUR-NAME?utc=5.5)
+![My Gittreely tree](https://github-contribution-tree.vercel.app/YOUR-NAME?utc=5.5)
 ```
 
 Set `utc` to your time zone's offset from UTC in hours, such as `5.5` for India or `-5` for New York in winter. The tree page fills it in for you. If you leave it out, the sky starts by day in light mode and by night in dark mode.
@@ -78,13 +78,13 @@ jobs:
   tree:
     runs-on: ubuntu-latest
     steps:
-      - uses: sushantshetty09/GitHub-Contribution-Tree@main
+      - uses: sushantshetty09/gittreely@main
 ```
 
 After the first successful run, add the image to your README:
 
 ```html
-<img src="https://raw.githubusercontent.com/YOUR-NAME/YOUR-NAME/contribution-tree/tree.svg" width="100%" alt="My contribution tree">
+<img src="https://raw.githubusercontent.com/YOUR-NAME/YOUR-NAME/contribution-tree/tree.svg" width="100%" alt="My Gittreely tree">
 ```
 
 | Input | Default | Description |
@@ -162,6 +162,8 @@ flowchart LR
 2. **Count.** Otherwise [`api/svg.py`](api/svg.py) checks the username, and [`fetch.py`](tree/fetch.py) counts public commits year by year through GitHub's GraphQL API.
 3. **Draw.** [`model.py`](tree/model.py) turns the counts into a trunk, branches and leaves, and [`render.py`](tree/render.py) draws them as one animated SVG.
 4. **Bring to life.** On web pages, [`github-tree.js`](web/github-tree.js) adds the visitor's time of day, wind and shaking. READMEs show the same SVG as an image, with the sky set by `utc`.
+
+The website is also copied to GitHub Pages by [`build_pages.py`](.github/build_pages.py). Pages can only serve files, so that copy still asks Vercel for its trees.
 
 ### Staying in sync
 

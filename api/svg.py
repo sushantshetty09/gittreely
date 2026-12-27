@@ -86,5 +86,6 @@ class handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", cache_rule(keep))
         self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Access-Control-Allow-Origin", "*")     # public pictures, also shown by the page on GitHub Pages
         self.end_headers()
         self.wfile.write(body)
